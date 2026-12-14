@@ -45,4 +45,12 @@ export default [{
             caughtErrorsIgnorePattern: "^_",
         }],
     },
+}, {
+    files: ["scripts/**"],
+
+    languageOptions: {
+        globals: {
+            ...globals.node,
+        },
+    },
 }];
