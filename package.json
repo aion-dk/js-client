@@ -1,6 +1,6 @@
 {
   "name": "@assemblyvoting/js-client",
-  "version": "7.1.3",
+  "version": "7.1.4",
   "license": "MIT",
   "description": "Assembly Voting JS client",
   "main": "dist/lib/av_client.js",
@@ -20,7 +20,8 @@
   "scripts": {
     "test": "mocha --require ts-node/register/transpile-only --require source-map-support/register --recursive --extension ts ./test/*.test.ts ./test/**/*.test.ts",
     "test:walkthrough": "mocha --require ts-node/register/transpile-only --require source-map-support/register --recursive --extension ts ./test/walkthrough.test.ts",
-    "coverage": "tsc && nyc --reporter=json-summary --reporter=text yarn test",
+    "coverage": "tsc && nyc --reporter=json-summary --reporter=text yarn test && yarn coverage:validators",
+    "coverage:validators": "nyc check-coverage --per-file --include 'lib/validators/**' --include lib/av_client/validate_selections.ts --include lib/av_client/validation_helpers.ts --statements 100 --branches 100 --functions 100 --lines 100",
     "tdd": "mocha --require ts-node/register/transpile-only --require source-map-support/register --extension ts ./test/*.test.ts ./test/**/*.test.ts --watch --watch-files test/**/*.ts,lib/**/*.ts",
     "docs": "typedoc",
     "lint": "eslint lib/ test/",

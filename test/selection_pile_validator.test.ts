@@ -190,6 +190,14 @@ describe("validate", () => {
     });
   })
 
+  context("when the contest has no options", () => {
+    const validator = new SelectionPileValidator({ ...contestOne.content, options: null as unknown as [] })
+
+    it("returns 'invalid_reference' error", () => {
+      expect(validator.validate(selectionPile).map((e) => e.message)).to.deep.equal(["invalid_reference"])
+    });
+  })
+
   context("with lazy errors", ()=> {
     context("with below list limit", () => {
       const optionSelections = [ { reference: "child-1" } ]

@@ -207,6 +207,35 @@ describe("validateContestSelection", () => {
       }).to.throw(CorruptSelectionError, "Option config not found");
     });
   });
+
+  context("with weight split into piles", () => {
+    const contestWithMaxPiles: ContestConfig = {
+      ...contestTwo,
+      content: { ...contestTwo.content, markingType: { ...contestTwo.content.markingType, maxPiles: 2 } },
+    };
+    const piles = (count: number) => Array.from({ length: count }, () => ({
+      multiplier: 1,
+      optionSelections: [{ reference: "option-a" }],
+    }));
+
+    it("accepts piles up to maxPiles", () => {
+      expect(() => {
+        validateContestSelection(contestWithMaxPiles, { reference: "contest-2", piles: piles(2) }, 2);
+      }).to.not.throw();
+    });
+
+    it("throws when there are more piles than maxPiles", () => {
+      expect(() => {
+        validateContestSelection(contestWithMaxPiles, { reference: "contest-2", piles: piles(3) }, 3);
+      }).to.throw(CorruptSelectionError, "Weight is distributed more than allowed.");
+    });
+
+    it("throws when the multipliers add up to more than the voter's weight", () => {
+      expect(() => {
+        validateContestSelection(contestWithMaxPiles, { reference: "contest-2", piles: piles(2) }, 1);
+      }).to.throw(CorruptSelectionError, "Selection sum is larger than voting weight.");
+    });
+  });
 });
 
 describe("validateBallotSelection", () => {
@@ -313,6 +342,28 @@ describe("validateBallotSelection", () => {
         CorruptSelectionError,
         "Ballot selection does not match ballot config"
       );
+    });
+  });
+
+  context("when a selected contest has no contest config", () => {
+    const ballotSelection: BallotSelection = {
+      reference: "ballot-1",
+      contestSelections: [
+        { reference: "contest-1", piles: [{ multiplier: 1, optionSelections: [{ reference: "option-1" }] }] },
+        { reference: "contest-2", piles: [{ multiplier: 1, optionSelections: [{ reference: "option-a" }] }] },
+      ],
+    };
+
+    it("throws errors", () => {
+      expect(() => {
+        validateBallotSelection(
+          ballotConfig,
+          { [contestOne.content.reference]: contestOne },
+          ballotSelection,
+          votingRoundConfig,
+          1
+        );
+      }).to.throw(CorruptSelectionError, "Contest config not found");
     });
   });
 

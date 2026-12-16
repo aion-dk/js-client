@@ -1,7 +1,10 @@
 {
   "extends": "@istanbuljs/nyc-config-typescript",
   "all": true,
-  "sourceMap": false,
+  "include": [
+    "lib/**"
+  ],
+  "sourceMap": true,
   "exclude": [
     "dist/*",
     "docs/*",
@@ -9,5 +12,10 @@
     "typedoc-wide-theme/*",
     "test/*",
     "demo/*"
-  ]
+  ],
+  "check-coverage": true,
+  "statements": 72,
+  "branches": 69,
+  "functions": 70,
+  "lines": 70
 }

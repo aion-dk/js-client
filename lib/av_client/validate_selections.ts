@@ -17,6 +17,7 @@ import {
   writeInTooLong,
   writeInContentNotSupported,
   choicesExceedCredits,
+  exceedsVotesPerOption,
 } from "../av_client/validation_helpers";
 import { flattenOptions } from './flatten_options'
 import { CorruptSelectionError } from './errors';
@@ -42,7 +43,7 @@ export function validateContestSelection( contestConfig: ContestConfig, contestS
   const { markingType, options } = contestConfig.content
 
   // Validate maxPiles allowed
-  if(markingType.maxPiles && markingType.maxPiles > contestSelection.piles.length) {
+  if(markingType.maxPiles && contestSelection.piles.length > markingType.maxPiles) {
     throw new CorruptSelectionError('Weight is distributed more than allowed.')
   }
 
@@ -76,6 +77,10 @@ function validateSelectionPile(pile: SelectionPile, markingType: MarkingType, op
 
     if(contestConfig.content.markingType.quadraticVoting && choicesExceedCredits(pile.optionSelections, contestConfig.content.markingType.quadraticVotingVoiceCredits)) {
       throw new CorruptSelectionError("Contest selection exceeds the quadratic voting credits limit");
+    }
+
+    if (exceedsVotesPerOption(pile.optionSelections, markingType.votesAllowedPerOption)) {
+      throw new CorruptSelectionError("Option selected more times than allowed");
     }
 
     if (option.writeIn) {
