@@ -70,6 +70,10 @@ jobs:
             # Dist-tag = first pre-release identifier: 6.2.0-beta.1 -> beta,
             # 5.9.0-sprintname.0 -> sprintname, 5.3.13-hotfix.1 -> hotfix.
             prerelease=$(echo "${package_version}" | sed -nE 's/^[0-9]+\.[0-9]+\.[0-9]+-([0-9A-Za-z-]+).*$/\1/p')
+            if [ "${prerelease}" = "latest" ]; then
+              echo "Pre-releases can't use the \"latest\" dist-tag, which is reserved for releases from main."
+              exit 1
+            fi
             if [ -n "${prerelease}" ]; then
               echo "Publishing prerelease ${package_version} with tag ${prerelease} to NPM"
               npm publish "${package_file}" --tag "${prerelease}"
