@@ -183,13 +183,13 @@ const tables: Table[] = [
       {
         name: "above per-option limit",
         selections: select(...times("a", 3)),
-        errors: ["too_many_votes_per_option"],
+        errors: ["too_many_duplicates"],
         corrupt: "Option selected more times than allowed",
       },
       {
         name: "above max votes and per-option limit",
         selections: select(...times("a", 3), ...times("b", 2)),
-        errors: ["too_many", "too_many_votes_per_option"],
+        errors: ["too_many", "too_many_duplicates"],
         corrupt: "Contest selection does not contain a valid amount of option selections",
       },
     ],
@@ -238,7 +238,7 @@ const tables: Table[] = [
       {
         name: "within credits but above per-option limit",
         selections: select(...times("a", 3)),
-        errors: ["too_many_votes_per_option"],
+        errors: ["too_many_duplicates"],
         corrupt: "Option selected more times than allowed",
       },
     ],

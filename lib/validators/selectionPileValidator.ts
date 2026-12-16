@@ -29,7 +29,7 @@ class SelectionPileValidator {
 
     if (this.referenceMissing(selectionPile.optionSelections)) errors.push({ message: 'invalid_reference'});
     if (tooManySelections(selectionPile.optionSelections, this.contest)) errors.push({ message: "too_many"});
-    if (exceedsVotesPerOption(selectionPile.optionSelections, this.contest.markingType.votesAllowedPerOption)) errors.push({ message: "too_many_votes_per_option" });
+    if (exceedsVotesPerOption(selectionPile.optionSelections, this.contest.markingType.votesAllowedPerOption)) errors.push({ message: "too_many_duplicates" });
     if (this.contest.markingType.quadraticVoting && choicesExceedCredits(selectionPile.optionSelections, this.contest.markingType.quadraticVotingVoiceCredits)) errors.push({ message: "too_many_credits"});
     if (this.selfVote(selectionPile.optionSelections)) errors.push({ message: "self_vote" });
     if (this.blankNotAlone(selectionPile.optionSelections, selectionPile.explicitBlank)) errors.push({message: 'blank'});
