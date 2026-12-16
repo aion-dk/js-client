@@ -55,7 +55,7 @@ const writeIn = (text?: string): OptionSelection[] => [{ reference: "write-in", 
 const tables: Table[] = [
   {
     votingType: "plain",
-    contest: contest({ minMarks: 1, maxMarks: 2 }, [option("a"), option("b"), option("c")]),
+    contest: contest({ minMarks: 1, maxMarks: 2, votesAllowedPerOption: 1 }, [option("a"), option("b"), option("c")]),
     rows: [
       { name: "empty input is a valid but incomplete pile", selections: [], incomplete: true },
       { name: "explicit blank", selections: [], explicitBlank: true },
@@ -68,7 +68,12 @@ const tables: Table[] = [
         errors: ["too_many"],
         corrupt: "Contest selection does not contain a valid amount of option selections",
       },
-      { name: "same option twice without a per-option limit", selections: select("a", "a") },
+      {
+        name: "same option twice",
+        selections: select("a", "a"),
+        errors: ["too_many_duplicates"],
+        corrupt: "Option selected more times than allowed",
+      },
       {
         name: "unknown reference",
         selections: select("x"),
