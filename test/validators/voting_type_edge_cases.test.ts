@@ -180,6 +180,11 @@ const tables: Table[] = [
     ],
   },
   {
+    votingType: "split votes (max 2 piles)",
+    contest: contest({ maxPiles: 2 }, [option("a"), option("b")]),
+    rows: [{ name: "fewer piles than the maximum", selections: select("a") }],
+  },
+  {
     votingType: "multiple votes per option",
     contest: contest({ minMarks: 1, maxMarks: 4, votesAllowedPerOption: 2 }, [option("a"), option("b")]),
     rows: [
