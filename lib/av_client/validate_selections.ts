@@ -65,6 +65,7 @@ function validateSelectionPile(pile: SelectionPile, markingType: MarkingType, op
     throw new CorruptSelectionError("Blank submissions are not allowed in this contest");
   }
 
+  const exceedsCredits = Boolean(markingType.quadraticVoting) && choicesExceedCredits(pile.optionSelections, markingType.quadraticVotingVoiceCredits);
   const tooManyDuplicates = exceedsVotesPerOption(pile.optionSelections, markingType.votesAllowedPerOption);
 
   pile.optionSelections.forEach(optionSelection => {
@@ -77,7 +78,7 @@ function validateSelectionPile(pile: SelectionPile, markingType: MarkingType, op
       throw new CorruptSelectionError("Contest selection does not contain a valid amount of option selections");
     }
 
-    if(contestConfig.content.markingType.quadraticVoting && choicesExceedCredits(pile.optionSelections, contestConfig.content.markingType.quadraticVotingVoiceCredits)) {
+    if (exceedsCredits) {
       throw new CorruptSelectionError("Contest selection exceeds the quadratic voting credits limit");
     }
 
