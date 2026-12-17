@@ -1,9 +1,7 @@
 import SelectionPileValidator from "../lib/validators/selectionPileValidator";
 
 import { expect } from "chai";
-import {
-  ContestConfig,
-} from "../lib/av_client/types";
+import { ContestConfig } from "../lib/av_client/types";
 
 const contestOne: ContestConfig = {
   address: "",
@@ -61,8 +59,8 @@ const contestOne: ContestConfig = {
             title: { en: "Child 3" },
             subtitle: { en: "Child 3" },
             description: { en: "Child 3" },
-          }
-        ]
+          },
+        ],
       },
       {
         reference: "parent-2",
@@ -83,22 +81,20 @@ const contestOne: ContestConfig = {
   },
 };
 
-const optionSelections = [
-  { reference: "parent-1" }
-]
+const optionSelections = [{ reference: "parent-1" }];
 
 const selectionPile = {
   multiplier: 1,
   optionSelections: optionSelections,
-  explicitBlank: false
-}
+  explicitBlank: false,
+};
 
-const validator = new SelectionPileValidator(contestOne.content)
+const validator = new SelectionPileValidator(contestOne.content);
 
 describe("validate", () => {
   context("when given a valid selectionPile", () => {
     it("returns no errors", () => {
-      expect(validator.validate(selectionPile)).to.have.lengthOf(0)
+      expect(validator.validate(selectionPile)).to.have.lengthOf(0);
     });
   });
 
@@ -107,110 +103,119 @@ describe("validate", () => {
       { reference: "parent-1" },
       { reference: "parent-3" },
       { reference: "child-2" },
-      { reference: "child-3" }
-    ]
+      { reference: "child-3" },
+    ];
 
     const selectionPile = {
       multiplier: 1,
       optionSelections: optionSelections,
-      explicitBlank: false
-    }
+      explicitBlank: false,
+    };
 
     it("returns 'too_many' error", () => {
-      expect(validator.validate(selectionPile)).to.have.lengthOf(1)
-      expect(validator.validate(selectionPile)[0].message).to.equal("too_many")
+      expect(validator.validate(selectionPile)).to.have.lengthOf(1);
+      expect(validator.validate(selectionPile)[0].message).to.equal("too_many");
     });
-  })
+  });
 
   context("with invalid reference", () => {
-    const optionSelections = [{ reference: "invalid"}]
+    const optionSelections = [{ reference: "invalid" }];
     const selectionPile = {
       multiplier: 1,
       optionSelections: optionSelections,
-      explicitBlank: false
-    }
+      explicitBlank: false,
+    };
 
     it("returns 'invalid_reference' error", () => {
-      expect(validator.validate(selectionPile)).to.have.lengthOf(1)
-      expect(validator.validate(selectionPile)[0].message).to.equal("invalid_reference")
+      expect(validator.validate(selectionPile)).to.have.lengthOf(1);
+      expect(validator.validate(selectionPile)[0].message).to.equal("invalid_reference");
     });
-  })
+  });
 
   context("with blank not exclusive reference", () => {
-    const optionSelections = [ { reference: "blank" }, { reference: "parent-1" }]
+    const optionSelections = [{ reference: "blank" }, { reference: "parent-1" }];
     const selectionPile = {
       multiplier: 1,
       optionSelections: optionSelections,
-      explicitBlank: true
-    }
+      explicitBlank: true,
+    };
 
     it("returns 'blank' error", () => {
-      expect(validator.validate(selectionPile)).to.have.lengthOf(1)
-      expect(validator.validate(selectionPile)[0].message).to.equal("blank")
+      expect(validator.validate(selectionPile)).to.have.lengthOf(1);
+      expect(validator.validate(selectionPile)[0].message).to.equal("blank");
     });
-  })
+  });
 
   context("with exclusive not exclusive reference", () => {
-    const optionSelections = [ { reference: "parent-1" }, { reference: "parent-2" }]
+    const optionSelections = [{ reference: "parent-1" }, { reference: "parent-2" }];
     const selectionPile = {
       multiplier: 1,
       optionSelections: optionSelections,
-      explicitBlank: false
-    }
+      explicitBlank: false,
+    };
 
     it("returns 'exclusive' error", () => {
-      expect(validator.validate(selectionPile)).to.have.lengthOf(1)
-      expect(validator.validate(selectionPile)[0].message).to.equal("exclusive")
+      expect(validator.validate(selectionPile)).to.have.lengthOf(1);
+      expect(validator.validate(selectionPile)[0].message).to.equal("exclusive");
     });
-  })
+  });
 
   context("with exceeded list limit", () => {
-    const optionSelections = [ { reference: "child-1" }, { reference: "child-2" }, { reference: "child-3" } ]
+    const optionSelections = [
+      { reference: "child-1" },
+      { reference: "child-2" },
+      { reference: "child-3" },
+    ];
     const selectionPile = {
       multiplier: 1,
       optionSelections: optionSelections,
-      explicitBlank: false
-    }
+      explicitBlank: false,
+    };
 
     it("returns 'exceeded_list_limit' error", () => {
-      expect(validator.validate(selectionPile)).to.have.lengthOf(1)
-      expect(validator.validate(selectionPile)[0].message).to.equal("exceeded_list_limit")
+      expect(validator.validate(selectionPile)).to.have.lengthOf(1);
+      expect(validator.validate(selectionPile)[0].message).to.equal("exceeded_list_limit");
     });
-  })
+  });
 
   context("with self vote prevention", () => {
     const validator = new SelectionPileValidator(contestOne.content, {
       selfVotePrevention: true,
       voterIdentifier: "parent-1",
-    })
+    });
 
     it("returns self_vote error", () => {
-      expect(validator.validate(selectionPile)).to.have.lengthOf(1)
-      expect(validator.validate(selectionPile)[0].message).to.equal("self_vote")
+      expect(validator.validate(selectionPile)).to.have.lengthOf(1);
+      expect(validator.validate(selectionPile)[0].message).to.equal("self_vote");
     });
-  })
+  });
 
   context("when the contest has no options", () => {
-    const validator = new SelectionPileValidator({ ...contestOne.content, options: null as unknown as [] })
+    const validator = new SelectionPileValidator({
+      ...contestOne.content,
+      options: null as unknown as [],
+    });
 
     it("returns 'invalid_reference' error", () => {
-      expect(validator.validate(selectionPile).map((e) => e.message)).to.deep.equal(["invalid_reference"])
+      expect(validator.validate(selectionPile).map((e) => e.message)).to.deep.equal([
+        "invalid_reference",
+      ]);
     });
-  })
+  });
 
-  context("with lazy errors", ()=> {
+  context("with lazy errors", () => {
     context("with below list limit", () => {
-      const optionSelections = [ { reference: "child-1" } ]
+      const optionSelections = [{ reference: "child-1" }];
       const selectionPile = {
         multiplier: 1,
         optionSelections: optionSelections,
-        explicitBlank: false
-      }
+        explicitBlank: false,
+      };
 
       it("returns 'below_list_limit' error", () => {
-        expect(validator.validate(selectionPile, true)).to.have.lengthOf(1)
-        expect(validator.validate(selectionPile, true)[0].message).to.equal("below_list_limit")
+        expect(validator.validate(selectionPile, true)).to.have.lengthOf(1);
+        expect(validator.validate(selectionPile, true)[0].message).to.equal("below_list_limit");
       });
-    })
-  })
+    });
+  });
 });

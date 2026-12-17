@@ -1,86 +1,16 @@
-import { AVClient } from '../lib/av_client';
-import { expect } from 'chai';
-import axios from 'axios';
+import { AVClient } from "../lib/av_client";
+import { expect } from "chai";
+import axios from "axios";
+import { resetDeterminism, bulletinBoardHost, mailcatcherHost } from "./test_helpers";
 import {
-  resetDeterminism,
-  bulletinBoardHost,
-  mailcatcherHost,
-} from './test_helpers';
-import { BallotConfig, BallotSelection, ContestConfig, ContestConfigMap, ContestSelection } from '../lib/av_client/types';
+  BallotConfig,
+  BallotSelection,
+  ContestConfig,
+  ContestConfigMap,
+  ContestSelection,
+} from "../lib/av_client/types";
 
-describe.skip('entire voter flow using OTP authorization', () => {
-  let sandbox;
-
-  beforeEach(() => {
-    sandbox = resetDeterminism()
-  });
-
-  afterEach(() => {
-    sandbox.restore()
-  });
-
-  it('returns a receipt', async () => {
-      const client = new AVClient(bulletinBoardHost + 'us');
-      await client.initialize(undefined, {
-        privateKey: 'bcafc67ca4af6b462f60d494adb675d8b1cf57b16dfd8d110bbc2453709999b0',
-        publicKey: '03b87d7fe793a621df27f44c20f460ff711d55545c58729f20b3fb6e871c53c49c'
-      });
-
-      const voterId = Math.random().toString()
-      const voterEmail = 'dev@assemblyvoting.com'
-      await client.requestAccessCode(voterId, voterEmail).catch((e) => {
-        console.error(e);
-        expect.fail('AVClient#requestAccessCode failed.');
-      });
-
-      const oneTimePassword: string = await extractOTPFromEmail();
-
-      const _confirmationToken = await client.validateAccessCode(oneTimePassword).catch((e) => {
-        console.error(e);
-        expect.fail('AVClient#validateAccessCode failed');
-      });
-
-      await client.registerVoter().catch((e) => {
-        console.error(e);
-        expect.fail('AVClient#registerVoter failed');
-      })
-      const { items: { contestConfigs } } = client.getLatestConfig()
-      const ballotConfig = client.getVoterBallotConfig()
-      const ballotSelection = dummyBallotSelection(ballotConfig, contestConfigs)
-
-      const _trackingCode = await client.constructBallot(ballotSelection).catch((e) => {
-        console.error(e);
-        expect.fail('AVClient#constructBallotCryptograms failed');
-      });
-
-      const receipt = await client.castBallot();
-      expect(receipt.ballotCode.length).to.eql(7);
-
-  }).timeout(10000);
-
-  async function extractOTPFromEmail() {
-    await sleep(500);
-    const messages = await axios.get(`${mailcatcherHost}messages`)
-      .then((response) => response.data);
-    if (messages.length == 0) {
-      throw new Error('Email message with an OTP was not found');
-    }
-    const lastMessageId = messages[messages.length - 1].id;
-    const message = await axios.get(`${mailcatcherHost}messages/${lastMessageId}.plain`)
-      .then((response) => response.data);
-    const otpPattern = /\d{5}/g;
-
-    const patternMatches = otpPattern.exec(message);
-    if (!patternMatches) {
-      throw new Error('OTP code pattern not found in the email');
-    }
-    const code = patternMatches[0];
-    return code;
-  }
-
-});
-
-describe.skip('entire voter flow using PoEC authorization', () => {
+describe.skip("entire voter flow using OTP authorization", () => {
   let sandbox;
 
   beforeEach(() => {
@@ -88,56 +18,136 @@ describe.skip('entire voter flow using PoEC authorization', () => {
   });
 
   afterEach(() => {
-    sandbox.restore()
+    sandbox.restore();
   });
 
-  it('returns a receipt', async () => {
-      const client = new AVClient(bulletinBoardHost + '2904b00f_5abcbf894df3_58');
-      await client.initialize(undefined, {
-        privateKey: 'bcafc67ca4af6b462f60d494adb675d8b1cf57b16dfd8d110bbc2453709999b0',
-        publicKey: '03b87d7fe793a621df27f44c20f460ff711d55545c58729f20b3fb6e871c53c49c'
-      });
+  it("returns a receipt", async () => {
+    const client = new AVClient(bulletinBoardHost + "us");
+    await client.initialize(undefined, {
+      privateKey: "bcafc67ca4af6b462f60d494adb675d8b1cf57b16dfd8d110bbc2453709999b0",
+      publicKey: "03b87d7fe793a621df27f44c20f460ff711d55545c58729f20b3fb6e871c53c49c",
+    });
 
-      client.generateProofOfElectionCodes(['1']);
+    const voterId = Math.random().toString();
+    const voterEmail = "dev@assemblyvoting.com";
+    await client.requestAccessCode(voterId, voterEmail).catch((e) => {
+      console.error(e);
+      expect.fail("AVClient#requestAccessCode failed.");
+    });
 
-      await client.registerVoter().catch((e) => {
-        console.error(e);
-        expect.fail('AVClient#registerVoter failed');
-      })
-      const { items: { contestConfigs } } = client.getLatestConfig()
-      const ballotConfig = client.getVoterBallotConfig()
-      const ballotSelection = dummyBallotSelection(ballotConfig, contestConfigs)
+    const oneTimePassword: string = await extractOTPFromEmail();
 
-      const _trackingCode = await client.constructBallot(ballotSelection).catch((e) => {
-        console.error(e);
-        expect.fail('AVClient#constructBallotCryptograms failed');
-      });
+    const _confirmationToken = await client.validateAccessCode(oneTimePassword).catch((e) => {
+      console.error(e);
+      expect.fail("AVClient#validateAccessCode failed");
+    });
 
-      const receipt = await client.castBallot();
-      expect(receipt.ballotCode.length).to.eql(7)
+    await client.registerVoter().catch((e) => {
+      console.error(e);
+      expect.fail("AVClient#registerVoter failed");
+    });
+    const {
+      items: { contestConfigs },
+    } = client.getLatestConfig();
+    const ballotConfig = client.getVoterBallotConfig();
+    const ballotSelection = dummyBallotSelection(ballotConfig, contestConfigs);
 
+    const _trackingCode = await client.constructBallot(ballotSelection).catch((e) => {
+      console.error(e);
+      expect.fail("AVClient#constructBallotCryptograms failed");
+    });
+
+    const receipt = await client.castBallot();
+    expect(receipt.ballotCode.length).to.eql(7);
   }).timeout(10000);
-})
+
+  async function extractOTPFromEmail() {
+    await sleep(500);
+    const messages = await axios
+      .get(`${mailcatcherHost}messages`)
+      .then((response) => response.data);
+    if (messages.length == 0) {
+      throw new Error("Email message with an OTP was not found");
+    }
+    const lastMessageId = messages[messages.length - 1].id;
+    const message = await axios
+      .get(`${mailcatcherHost}messages/${lastMessageId}.plain`)
+      .then((response) => response.data);
+    const otpPattern = /\d{5}/g;
+
+    const patternMatches = otpPattern.exec(message);
+    if (!patternMatches) {
+      throw new Error("OTP code pattern not found in the email");
+    }
+    const code = patternMatches[0];
+    return code;
+  }
+});
+
+describe.skip("entire voter flow using PoEC authorization", () => {
+  let sandbox;
+
+  beforeEach(() => {
+    sandbox = resetDeterminism();
+  });
+
+  afterEach(() => {
+    sandbox.restore();
+  });
+
+  it("returns a receipt", async () => {
+    const client = new AVClient(bulletinBoardHost + "2904b00f_5abcbf894df3_58");
+    await client.initialize(undefined, {
+      privateKey: "bcafc67ca4af6b462f60d494adb675d8b1cf57b16dfd8d110bbc2453709999b0",
+      publicKey: "03b87d7fe793a621df27f44c20f460ff711d55545c58729f20b3fb6e871c53c49c",
+    });
+
+    client.generateProofOfElectionCodes(["1"]);
+
+    await client.registerVoter().catch((e) => {
+      console.error(e);
+      expect.fail("AVClient#registerVoter failed");
+    });
+    const {
+      items: { contestConfigs },
+    } = client.getLatestConfig();
+    const ballotConfig = client.getVoterBallotConfig();
+    const ballotSelection = dummyBallotSelection(ballotConfig, contestConfigs);
+
+    const _trackingCode = await client.constructBallot(ballotSelection).catch((e) => {
+      console.error(e);
+      expect.fail("AVClient#constructBallotCryptograms failed");
+    });
+
+    const receipt = await client.castBallot();
+    expect(receipt.ballotCode.length).to.eql(7);
+  }).timeout(10000);
+});
 
 function sleep(ms: number) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function dummyBallotSelection( ballotConfig: BallotConfig, contestConfigs: ContestConfigMap ): BallotSelection {
+function dummyBallotSelection(
+  ballotConfig: BallotConfig,
+  contestConfigs: ContestConfigMap,
+): BallotSelection {
   return {
     reference: ballotConfig.content.reference,
-    contestSelections: ballotConfig.content.contestReferences.map(cr => dummyContestSelection(contestConfigs[cr]))
-  }
+    contestSelections: ballotConfig.content.contestReferences.map((cr) =>
+      dummyContestSelection(contestConfigs[cr]),
+    ),
+  };
 }
 
-function dummyContestSelection( contestConfig: ContestConfig ): ContestSelection {
+function dummyContestSelection(contestConfig: ContestConfig): ContestSelection {
   return {
     reference: contestConfig.content.reference,
-    piles: [{
-      multiplier: 1,
-      optionSelections: [
-        { reference: contestConfig.content.options[0].reference }
-      ]
-    }]
-  }
+    piles: [
+      {
+        multiplier: 1,
+        optionSelections: [{ reference: contestConfig.content.options[0].reference }],
+      },
+    ],
+  };
 }

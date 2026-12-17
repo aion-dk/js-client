@@ -1,14 +1,31 @@
-import { JWTPayload, SignJWT, importJWK } from 'jose';
-import { Buffer } from 'buffer';
-import { p256 } from '@noble/curves/nist.js';
-import { BulletinBoard } from './av_client/connectors/bulletin_board';
-import VoterAuthorizationCoordinator from './av_client/connectors/voter_authorization_coordinator';
+import { JWTPayload, SignJWT, importJWK } from "jose";
+import { Buffer } from "buffer";
+import { p256 } from "@noble/curves/nist.js";
+import { BulletinBoard } from "./av_client/connectors/bulletin_board";
+import VoterAuthorizationCoordinator from "./av_client/connectors/voter_authorization_coordinator";
 import { OTPProvider } from "./av_client/connectors/otp_provider";
-import { constructContestEnvelopes } from './av_client/construct_contest_envelopes';
-import { validateServerEnvelopes } from './av_client/new_crypto/validate_server_envelopes';
-import { KeyPair, VerifierItem, CommitmentOpening, SpoilRequestItem, LatestConfig, BallotSelection, ContestEnvelope, BallotConfig, ContestConfig, ProofOfElectionCodes, IAVClient, ContestMap, BallotBoxReceipt, VoterSessionItem, BoardCommitmentItem, BallotCryptogramItem } from './av_client/types';
-import { randomKeyPair } from './av_client/new_crypto/generate_key_pair';
-import { generateReceipt } from './av_client/generate_receipt';
+import { constructContestEnvelopes } from "./av_client/construct_contest_envelopes";
+import { validateServerEnvelopes } from "./av_client/new_crypto/validate_server_envelopes";
+import {
+  KeyPair,
+  VerifierItem,
+  CommitmentOpening,
+  SpoilRequestItem,
+  LatestConfig,
+  BallotSelection,
+  ContestEnvelope,
+  BallotConfig,
+  ContestConfig,
+  ProofOfElectionCodes,
+  IAVClient,
+  ContestMap,
+  BallotBoxReceipt,
+  VoterSessionItem,
+  BoardCommitmentItem,
+  BallotCryptogramItem,
+} from "./av_client/types";
+import { randomKeyPair } from "./av_client/new_crypto/generate_key_pair";
+import { generateReceipt } from "./av_client/generate_receipt";
 import { JwtPayload, jwtDecode } from "jwt-decode";
 
 interface AuthTokenPayload extends JwtPayload {
@@ -19,29 +36,35 @@ interface AuthTokenPayload extends JwtPayload {
   voting_round_reference: string;
 }
 
-import {
-  fetchLatestConfig,
-  validateLatestConfig
-} from './av_client/election_config';
+import { fetchLatestConfig, validateLatestConfig } from "./av_client/election_config";
 
 import {
   TimeoutError,
   InvalidConfigError,
   InvalidStateError,
   InvalidTokenError,
-} from './av_client/errors';
+} from "./av_client/errors";
 
-import { signPayload, validatePayload, validateReceipt } from './av_client/new_crypto/signing';
+import { signPayload, validatePayload, validateReceipt } from "./av_client/new_crypto/signing";
 
-import submitVoterCommitment from './av_client/actions/submit_voter_commitment';
-import { CAST_REQUEST_ITEM, MAX_POLL_ATTEMPTS, POLLING_INTERVAL_MS, SPOIL_REQUEST_ITEM, VERIFIER_ITEM, VOTER_ENCRYPTION_COMMITMENT_OPENING_ITEM, VOTER_SESSION_ITEM, SESSION_EXTENSION_ITEM} from './av_client/constants';
-import { hexToShortCode } from './av_client/short_codes';
-import { encryptCommitmentOpening } from './av_client/new_crypto/commitment_opening_encryption';
-import { submitBallotCryptograms } from './av_client/actions/submit_ballot_cryptograms';
-import {AxiosResponse} from "axios";
+import submitVoterCommitment from "./av_client/actions/submit_voter_commitment";
+import {
+  CAST_REQUEST_ITEM,
+  MAX_POLL_ATTEMPTS,
+  POLLING_INTERVAL_MS,
+  SPOIL_REQUEST_ITEM,
+  VERIFIER_ITEM,
+  VOTER_ENCRYPTION_COMMITMENT_OPENING_ITEM,
+  VOTER_SESSION_ITEM,
+  SESSION_EXTENSION_ITEM,
+} from "./av_client/constants";
+import { hexToShortCode } from "./av_client/short_codes";
+import { encryptCommitmentOpening } from "./av_client/new_crypto/commitment_opening_encryption";
+import { submitBallotCryptograms } from "./av_client/actions/submit_ballot_cryptograms";
+import { AxiosResponse } from "axios";
 import { proofOfElectionCodes } from "./av_client/new_crypto/proof_of_election_codes";
-import {validateCommitment} from "./av_client/new_crypto/commitments";
-import {AVCrypto} from "@assemblyvoting/av-crypto";
+import { validateCommitment } from "./av_client/new_crypto/commitments";
+import { AVCrypto } from "@assemblyvoting/av-crypto";
 
 /**
  * # Assembly Voting Client API
@@ -136,10 +159,7 @@ export class AVClient implements IAVClient {
    * @throws {@link InvalidConfigError | InvalidConfigError} if the injected `latestConfig` fails validation.
    * @throws An error if the DBB is unreachable and no config was injected (raw Axios error — not wrapped in `NetworkError`).
    */
-  public async initialize(
-    latestConfig?: LatestConfig,
-    keyPair?: KeyPair,
-  ): Promise<void> {
+  public async initialize(latestConfig?: LatestConfig, keyPair?: KeyPair): Promise<void> {
     if (latestConfig) {
       validateLatestConfig(latestConfig);
       this.latestConfig = latestConfig;
@@ -147,9 +167,7 @@ export class AVClient implements IAVClient {
       this.latestConfig = await fetchLatestConfig(this.bulletinBoard);
     }
 
-    this.crypto = new AVCrypto(
-      this.latestConfig.items.genesisConfig.content.eaCurveName,
-    );
+    this.crypto = new AVCrypto(this.latestConfig.items.genesisConfig.content.eaCurveName);
 
     if (keyPair) {
       this.keyPair = keyPair;
@@ -186,11 +204,9 @@ export class AVClient implements IAVClient {
     ballotReference?: string,
   ): Promise<void> {
     const coordinatorURL =
-      this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer
-        .url;
+      this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer.url;
     const voterAuthorizerContextUuid =
-      this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer
-        .contextUuid;
+      this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer.contextUuid;
     const coordinator = new VoterAuthorizationCoordinator(
       coordinatorURL,
       voterAuthorizerContextUuid,
@@ -226,25 +242,15 @@ export class AVClient implements IAVClient {
    */
   async validateAccessCode(code: string): Promise<void> {
     if (!this.email)
-      throw new InvalidStateError(
-        "Cannot validate access code. Access code was not requested.",
-      );
+      throw new InvalidStateError("Cannot validate access code. Access code was not requested.");
 
     const otpProviderUrl =
-      this.getLatestConfig().items.voterAuthorizerConfig.content
-        .identityProvider.url;
+      this.getLatestConfig().items.voterAuthorizerConfig.content.identityProvider.url;
     const otpProviderElectionContextUuid =
-      this.getLatestConfig().items.voterAuthorizerConfig.content
-        .identityProvider.contextUuid;
-    const provider = new OTPProvider(
-      otpProviderUrl,
-      otpProviderElectionContextUuid,
-    );
+      this.getLatestConfig().items.voterAuthorizerConfig.content.identityProvider.contextUuid;
+    const provider = new OTPProvider(otpProviderUrl, otpProviderElectionContextUuid);
 
-    this.identityConfirmationToken = await provider.requestOTPAuthorization(
-      code,
-      this.email,
-    );
+    this.identityConfirmationToken = await provider.requestOTPAuthorization(code, this.email);
   }
 
   /**
@@ -260,10 +266,7 @@ export class AVClient implements IAVClient {
    * @param electionCodes Array of election code strings provided to the voter (e.g. on a printed card).
    */
   generateProofOfElectionCodes(electionCodes: Array<string>) {
-    this.proofOfElectionCodes = proofOfElectionCodes(
-      this.crypto,
-      electionCodes,
-    );
+    this.proofOfElectionCodes = proofOfElectionCodes(this.crypto, electionCodes);
   }
 
   /**
@@ -298,19 +301,14 @@ export class AVClient implements IAVClient {
    *
    * @param channelPrivateKey Hex-encoded P-256 private key for the channel, or `undefined` to clear.
    */
-  async setRegistrationChannel(
-    channelPrivateKey: string | undefined,
-  ): Promise<void> {
+  async setRegistrationChannel(channelPrivateKey: string | undefined): Promise<void> {
     if (channelPrivateKey === undefined) {
       this.registrationChannel = undefined;
       return;
     }
 
     // Sign a JWT
-    this.registrationChannel = await this.generateJwt(
-      { sub: "channel" },
-      channelPrivateKey,
-    );
+    this.registrationChannel = await this.generateJwt({ sub: "channel" }, channelPrivateKey);
   }
 
   private async generateJwt(payload: JWTPayload, privateKeyHex: string) {
@@ -370,11 +368,9 @@ export class AVClient implements IAVClient {
    */
   public async getCoordinatorVoterInfo(): Promise<AxiosResponse> {
     const coordinatorURL =
-      this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer
-        .url;
+      this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer.url;
     const voterAuthorizerContextUuid =
-      this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer
-        .contextUuid;
+      this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer.contextUuid;
     const coordinator = new VoterAuthorizationCoordinator(
       coordinatorURL,
       voterAuthorizerContextUuid,
@@ -387,7 +383,7 @@ export class AVClient implements IAVClient {
       identity = {
         publicKey: publicKey, // Duplicated for backwards compatibility
         voterPublicKey: publicKey,
-        proof: this.proofOfElectionCodes.proof
+        proof: this.proofOfElectionCodes.proof,
       };
     } else if (this.identityConfirmationToken) {
       identity = { identitiyConfirmationToken: this.identityConfirmationToken };
@@ -430,33 +426,24 @@ export class AVClient implements IAVClient {
    * @throws {@link BulletinBoardError | BulletinBoardError} if the DBB rejects the registration.
    * @throws {@link NetworkError | NetworkError} if any request failed to get a response.
    */
-  public async createVoterRegistration(
-    votingRoundReference = "voting-round-1",
-  ): Promise<void> {
+  public async createVoterRegistration(votingRoundReference = "voting-round-1"): Promise<void> {
     const coordinatorURL =
-      this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer
-        .url;
+      this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer.url;
     const voterAuthorizerContextUuid =
-      this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer
-        .contextUuid;
+      this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer.contextUuid;
     const coordinator = new VoterAuthorizationCoordinator(
       coordinatorURL,
       voterAuthorizerContextUuid,
     );
-    const latestConfigAddress =
-      this.getLatestConfig().items.latestConfigItem.address;
+    const latestConfigAddress = this.getLatestConfig().items.latestConfigItem.address;
     const authorizationMode =
-      this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer
-        .authorizationMode;
+      this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer.authorizationMode;
     this.votingRoundReference = votingRoundReference;
 
     let authorizationResponse: AxiosResponse;
 
     // This should be refactored when the DBB allows several authorization modes
-    if (
-      authorizationMode === "proof-of-identity" ||
-      this.identityConfirmationToken
-    ) {
+    if (authorizationMode === "proof-of-identity" || this.identityConfirmationToken) {
       if (!this.identityConfirmationToken)
         throw new InvalidStateError(
           "Cannot register voter without identity confirmation. User has not validated access code.",
@@ -487,8 +474,7 @@ export class AVClient implements IAVClient {
 
     const decoded = jwtDecode<AuthTokenPayload>(authToken); // TODO: Verify against dbb pubkey: this.getLatestConfig().services.voterAuthorizer.public_key);
 
-    if (decoded === null)
-      throw new InvalidTokenError("Auth token could not be decoded");
+    if (decoded === null) throw new InvalidTokenError("Auth token could not be decoded");
 
     const voterSessionItemExpectation = {
       type: VOTER_SESSION_ITEM,
@@ -503,12 +489,11 @@ export class AVClient implements IAVClient {
       },
     };
 
-    const voterSessionItemResponse =
-      await this.bulletinBoard.createVoterRegistration(
-        authToken,
-        latestConfigAddress,
-        this.registrationChannel,
-      );
+    const voterSessionItemResponse = await this.bulletinBoard.createVoterRegistration(
+      authToken,
+      latestConfigAddress,
+      this.registrationChannel,
+    );
     const voterSessionItem = voterSessionItemResponse.data.voterSession;
     const receipt = voterSessionItemResponse.data.receipt;
 
@@ -518,12 +503,7 @@ export class AVClient implements IAVClient {
       voterSessionItemExpectation,
       this.getDbbPublicKey(),
     );
-    validateReceipt(
-      this.crypto,
-      [voterSessionItem],
-      receipt,
-      this.getDbbPublicKey(),
-    );
+    validateReceipt(this.crypto, [voterSessionItem], receipt, this.getDbbPublicKey());
 
     this.voterSession = voterSessionItem;
     this.bulletinBoard.setVoterSessionUuid(voterSessionItem.content.identifier);
@@ -568,17 +548,13 @@ export class AVClient implements IAVClient {
    * @throws {@link InvalidConfigError | InvalidConfigError} if the election has an unknown `authorizationMode`.
    * @throws {@link NetworkError | NetworkError} if any request failed to get a response.
    */
-  public async expireVoterSessions(
-    votingRoundReference: string,
-  ): Promise<AxiosResponse> {
+  public async expireVoterSessions(votingRoundReference: string): Promise<AxiosResponse> {
     const {
       url: vaUrl,
       contextUuid: vaUuid,
       authorizationMode,
-    } = this.getLatestConfig().items.voterAuthorizerConfig.content
-      .voterAuthorizer;
-    const latestConfigAddress =
-      this.getLatestConfig().items.latestConfigItem.address;
+    } = this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer;
+    const latestConfigAddress = this.getLatestConfig().items.latestConfigItem.address;
     const coordinator = new VoterAuthorizationCoordinator(vaUrl, vaUuid);
 
     let authorizationResponse: AxiosResponse;
@@ -605,13 +581,9 @@ export class AVClient implements IAVClient {
     const { authToken } = authorizationResponse.data;
     const decodedAuthToken = jwtDecode<AuthTokenPayload>(authToken);
 
-    if (decodedAuthToken === null)
-      throw new InvalidTokenError("Auth token could not be decoded");
+    if (decodedAuthToken === null) throw new InvalidTokenError("Auth token could not be decoded");
 
-    return await this.bulletinBoard.expireVoterSessions(
-      authToken,
-      latestConfigAddress,
-    );
+    return await this.bulletinBoard.expireVoterSessions(authToken, latestConfigAddress);
   }
 
   /**
@@ -642,11 +614,7 @@ export class AVClient implements IAVClient {
         extendedBy: extendedBy,
       },
     };
-    const signedPayload = signPayload(
-      this.crypto,
-      sessionExtensionItem,
-      this.privateKey(),
-    );
+    const signedPayload = signPayload(this.crypto, sessionExtensionItem, this.privateKey());
     await this.bulletinBoard.extendVoterSessions(signedPayload);
   }
   /**
@@ -701,13 +669,9 @@ export class AVClient implements IAVClient {
    * @throws {@link CorruptCvrError | CorruptCvrError} if the ballot selection is structurally invalid.
    * @throws {@link NetworkError | NetworkError} if any request failed to get a response.
    */
-  public async constructBallot(
-    ballotSelection: BallotSelection,
-  ): Promise<string> {
+  public async constructBallot(ballotSelection: BallotSelection): Promise<string> {
     if (!this.voterSession) {
-      throw new InvalidStateError(
-        "Cannot construct cryptograms. Voter identity unknown",
-      );
+      throw new InvalidStateError("Cannot construct cryptograms. Voter identity unknown");
     }
 
     const state = {
@@ -717,16 +681,15 @@ export class AVClient implements IAVClient {
     };
 
     const transparent =
-      state.latestConfig.items.votingRoundConfigs[this.votingRoundReference]
-        .content.handRaise || false;
+      state.latestConfig.items.votingRoundConfigs[this.votingRoundReference].content.handRaise ||
+      false;
 
-    const { pedersenCommitment, envelopeRandomizers, contestEnvelopes } =
-      constructContestEnvelopes(
-        this.crypto,
-        state,
-        ballotSelection,
-        transparent,
-      );
+    const { pedersenCommitment, envelopeRandomizers, contestEnvelopes } = constructContestEnvelopes(
+      this.crypto,
+      state,
+      ballotSelection,
+      transparent,
+    );
 
     this.clientEnvelopes = contestEnvelopes;
 
@@ -735,10 +698,7 @@ export class AVClient implements IAVClient {
       randomizers: envelopeRandomizers,
     };
 
-    const contestPilesMap = contestEnvelopes.map((ce) => [
-      ce.reference,
-      ce.piles.length,
-    ]);
+    const contestPilesMap = contestEnvelopes.map((ce) => [ce.reference, ce.piles.length]);
 
     const { boardCommitment, serverEnvelopes } = await submitVoterCommitment(
       this.crypto,
@@ -752,16 +712,15 @@ export class AVClient implements IAVClient {
     this.boardCommitment = boardCommitment;
     this.serverEnvelopes = serverEnvelopes;
 
-    const [ballotCryptogramItem, verificationStartItem] =
-      await submitBallotCryptograms(
-        this.crypto,
-        this.bulletinBoard,
-        this.clientEnvelopes,
-        this.serverEnvelopes,
-        boardCommitment.address,
-        this.privateKey(),
-        this.getDbbPublicKey(),
-      );
+    const [ballotCryptogramItem, verificationStartItem] = await submitBallotCryptograms(
+      this.crypto,
+      this.bulletinBoard,
+      this.clientEnvelopes,
+      this.serverEnvelopes,
+      boardCommitment.address,
+      this.privateKey(),
+      this.getDbbPublicKey(),
+    );
 
     this.ballotCryptogramItem = ballotCryptogramItem;
     this.ballotCode = hexToShortCode(verificationStartItem.shortAddress);
@@ -803,35 +762,21 @@ export class AVClient implements IAVClient {
       type: CAST_REQUEST_ITEM,
       content: {},
     };
-    const signedPayload = signPayload(
-      this.crypto,
-      castRequestItem,
-      this.privateKey(),
-    );
+    const signedPayload = signPayload(this.crypto, castRequestItem, this.privateKey());
 
     const response = await this.bulletinBoard.submitCastRequest(signedPayload);
     const { castRequest, receipt } = response.data;
 
     validatePayload(this.crypto, castRequest, castRequestItem);
-    validateReceipt(
-      this.crypto,
-      [castRequest],
-      receipt,
-      this.getDbbPublicKey(),
-    );
+    validateReceipt(this.crypto, [castRequest], receipt, this.getDbbPublicKey());
 
     const clientReceipt = generateReceipt(receipt, castRequest, this.ballotCode);
 
-    if (
-      this.getLatestConfig().items.electionConfig.content
-        .sendTrackingCodeByEmail
-    ) {
+    if (this.getLatestConfig().items.electionConfig.content.sendTrackingCodeByEmail) {
       const coordinatorURL =
-        this.getLatestConfig().items.voterAuthorizerConfig.content
-          .voterAuthorizer.url;
+        this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer.url;
       const voterAuthorizerContextUuid =
-        this.getLatestConfig().items.voterAuthorizerConfig.content
-          .voterAuthorizer.contextUuid;
+        this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer.contextUuid;
       const coordinator = new VoterAuthorizationCoordinator(
         coordinatorURL,
         voterAuthorizerContextUuid,
@@ -883,11 +828,7 @@ export class AVClient implements IAVClient {
       content: {},
     };
 
-    const signedPayload = signPayload(
-      this.crypto,
-      spoilRequestItem,
-      this.privateKey(),
-    );
+    const signedPayload = signPayload(this.crypto, spoilRequestItem, this.privateKey());
 
     const response = await this.bulletinBoard.submitSpoilRequest(signedPayload);
 
@@ -896,12 +837,7 @@ export class AVClient implements IAVClient {
     this.spoilRequest = spoilRequest;
 
     validatePayload(this.crypto, spoilRequest, spoilRequestItem);
-    validateReceipt(
-      this.crypto,
-      [spoilRequest],
-      receipt,
-      this.getDbbPublicKey(),
-    );
+    validateReceipt(this.crypto, [spoilRequest], receipt, this.getDbbPublicKey());
     validateCommitment(
       this.crypto,
       boardCommitmentOpening,
@@ -912,7 +848,7 @@ export class AVClient implements IAVClient {
       this.crypto,
       this.serverEnvelopes,
       boardCommitmentOpening.randomizers,
-      this.getLatestConfig().items.thresholdConfig.content.encryptionKey
+      this.getLatestConfig().items.thresholdConfig.content.encryptionKey,
     );
 
     return spoilRequest.address;
@@ -958,9 +894,7 @@ export class AVClient implements IAVClient {
       this.privateKey(),
     );
 
-    this.bulletinBoard.submitCommitmentOpenings(
-      signedVoterCommitmentOpeningItem,
-    );
+    this.bulletinBoard.submitCommitmentOpenings(signedVoterCommitmentOpeningItem);
   }
 
   /**
@@ -972,9 +906,7 @@ export class AVClient implements IAVClient {
    */
   public getLatestConfig(): LatestConfig {
     if (!this.latestConfig) {
-      throw new InvalidStateError(
-        "No configuration loaded. Did you call initialize()?",
-      );
+      throw new InvalidStateError("No configuration loaded. Did you call initialize()?");
     }
 
     return this.latestConfig;
@@ -1066,10 +998,9 @@ export class AVClient implements IAVClient {
     } = this.getLatestConfig();
 
     const myBallotConfig = ballotConfigs[voterSession.content.voterGroup];
-    const myVotingRoundConfig =
-      votingRoundConfigs[voterSession.content.votingRoundReference];
-    const contestsICanVoteOn = myBallotConfig.content.contestReferences.filter(
-      (value) => myVotingRoundConfig.content.contestReferences.includes(value),
+    const myVotingRoundConfig = votingRoundConfigs[voterSession.content.votingRoundReference];
+    const contestsICanVoteOn = myBallotConfig.content.contestReferences.filter((value) =>
+      myVotingRoundConfig.content.contestReferences.includes(value),
     );
     return contestsICanVoteOn.map((contestReference) => {
       return contestConfigs[contestReference];
@@ -1086,8 +1017,7 @@ export class AVClient implements IAVClient {
    * @throws {@link InvalidStateError | InvalidStateError} if no DBB public key is available (neither pinned nor loaded).
    */
   public getDbbPublicKey(): string {
-    const dbbPublicKeyFromConfig =
-      this.getLatestConfig().items.genesisConfig.content.publicKey;
+    const dbbPublicKeyFromConfig = this.getLatestConfig().items.genesisConfig.content.publicKey;
 
     if (this.dbbPublicKey) {
       return this.dbbPublicKey;
@@ -1115,7 +1045,6 @@ export class AVClient implements IAVClient {
   public generateSignature(payload: string): string {
     return this.crypto.sign(payload, this.privateKey());
   }
-
 
   /**
    * Registers a voter by proof of identity
@@ -1199,10 +1128,8 @@ export class AVClient implements IAVClient {
     const signature = this.generateSignature(this.authorizationSessionId);
 
     const coordinator = new VoterAuthorizationCoordinator(
-      this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer
-        .url,
-      this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer
-        .contextUuid,
+      this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer.url,
+      this.getLatestConfig().items.voterAuthorizerConfig.content.voterAuthorizer.contextUuid,
     );
 
     return await coordinator.disableVoter(
@@ -1236,8 +1163,7 @@ export class AVClient implements IAVClient {
 
     const coordinator = new VoterAuthorizationCoordinator(
       latestConfig.items.voterAuthorizerConfig.content.voterAuthorizer.url,
-      latestConfig.items.voterAuthorizerConfig.content.voterAuthorizer
-        .contextUuid,
+      latestConfig.items.voterAuthorizerConfig.content.voterAuthorizer.contextUuid,
     );
 
     const signature = this.generateSignature(this.authorizationSessionId);
@@ -1250,18 +1176,17 @@ export class AVClient implements IAVClient {
   }
 }
 
-export type {
-  IAVClient,
-  ContestMap,
-  BallotSelection,
-  BallotBoxReceipt,
-  LatestConfig
-}
+export type { IAVClient, ContestMap, BallotSelection, BallotBoxReceipt, LatestConfig };
 
-export type { Affidavit, HashValue, Signature } from './av_client/types';
-export { extractContestSelections } from './util/nist_cvr_extractor';
-export { AVVerifier } from './av_verifier';
-export { BulletinBoardError, EmailDoesNotMatchVoterRecordError, DBBError, BallotReferenceNotOnVoterRecord } from './av_client/errors';
+export type { Affidavit, HashValue, Signature } from "./av_client/types";
+export { extractContestSelections } from "./util/nist_cvr_extractor";
+export { AVVerifier } from "./av_verifier";
+export {
+  BulletinBoardError,
+  EmailDoesNotMatchVoterRecordError,
+  DBBError,
+  BallotReferenceNotOnVoterRecord,
+} from "./av_client/errors";
 
 export {
   AvClientError,
@@ -1274,4 +1199,4 @@ export {
   InvalidTokenError,
   NetworkError,
   VoterRecordNotFoundError,
-} from './av_client/errors';
+} from "./av_client/errors";

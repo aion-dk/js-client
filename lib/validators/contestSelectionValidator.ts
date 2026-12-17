@@ -1,5 +1,5 @@
-import { ContestContent, ContestSelection, Error } from '../av_client/types';
-import SelectionPileValidator from './selectionPileValidator';
+import { ContestContent, ContestSelection, Error } from "../av_client/types";
+import SelectionPileValidator from "./selectionPileValidator";
 
 type ContestSelectionValidatorOptions = {
   selfVotePrevention?: boolean;
@@ -11,7 +11,11 @@ export default class ContestSelectionValidator {
   private readonly voterWeight: number;
   private readonly options: ContestSelectionValidatorOptions;
 
-  constructor({ contest, voterWeight, ...options }: { contest: ContestContent; voterWeight: number } & ContestSelectionValidatorOptions) {
+  constructor({
+    contest,
+    voterWeight,
+    ...options
+  }: { contest: ContestContent; voterWeight: number } & ContestSelectionValidatorOptions) {
     this.contest = contest;
     this.voterWeight = voterWeight;
     this.options = options;
@@ -30,13 +34,16 @@ export default class ContestSelectionValidator {
     });
 
     contestSelection.piles.forEach((pile) => {
-      if (!selectionPileValidator.isComplete(pile)) errors.push({ message: 'A selection is not complete' });
+      if (!selectionPileValidator.isComplete(pile))
+        errors.push({ message: "A selection is not complete" });
     });
 
     return errors;
   }
 
   private allWeightUsed(contestSelection: ContestSelection) {
-    return this.voterWeight === contestSelection.piles.reduce((sum, pile) => pile.multiplier + sum, 0);
+    return (
+      this.voterWeight === contestSelection.piles.reduce((sum, pile) => pile.multiplier + sum, 0)
+    );
   }
 }

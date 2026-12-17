@@ -1,14 +1,14 @@
 export class ByteArrayReader {
-  private pointer: number = 0
-  private readonly byteArray: Uint8Array
+  private pointer: number = 0;
+  private readonly byteArray: Uint8Array;
 
   /**
    * constructs a ByteArrayReader as a wrapper around the given byte array
    *
    * @param byteArray the wrapped byte array
    */
-  constructor(byteArray: Uint8Array){
-    this.byteArray = byteArray
+  constructor(byteArray: Uint8Array) {
+    this.byteArray = byteArray;
   }
 
   /**
@@ -20,13 +20,13 @@ export class ByteArrayReader {
    * @returns array of bytes
    */
   read(length: number): Uint8Array {
-    if( this.pointer + length > this.byteArray.length ){
-      throw new Error('Out of bounds')
+    if (this.pointer + length > this.byteArray.length) {
+      throw new Error("Out of bounds");
     }
 
-    const out = new Uint8Array(this.byteArray.buffer, this.pointer, length)
-    this.pointer += length
-    return out
+    const out = new Uint8Array(this.byteArray.buffer, this.pointer, length);
+    this.pointer += length;
+    return out;
   }
 
   /**
@@ -36,8 +36,8 @@ export class ByteArrayReader {
    * @returns true if there are more bytes to read, false otherwise
    */
   hasMore(): boolean {
-    const remainder = this.byteArray.slice(this.pointer)
-    return remainder.some(e => e !== 0)
+    const remainder = this.byteArray.slice(this.pointer);
+    return remainder.some((e) => e !== 0);
   }
 
   /**
@@ -47,8 +47,8 @@ export class ByteArrayReader {
    * @returns number
    */
   readInteger(size: number): number {
-    const bytes = this.read(size)
-    return bytes.reduce((sum, byte) => sum * 256 + byte, 0)
+    const bytes = this.read(size);
+    return bytes.reduce((sum, byte) => sum * 256 + byte, 0);
   }
 
   /**
@@ -60,11 +60,11 @@ export class ByteArrayReader {
    * @returns string
    */
   readString(size: number): string {
-    const bytes = this.read(size)
-    let end = bytes.length
+    const bytes = this.read(size);
+    let end = bytes.length;
     while (end > 0 && bytes[end - 1] === 0) {
-      end--
+      end--;
     }
-    return new TextDecoder().decode(bytes.subarray(0, end))
+    return new TextDecoder().decode(bytes.subarray(0, end));
   }
 }

@@ -19,7 +19,13 @@ const shipsCode = (file) => file.startsWith("lib/");
 
 const SKIP_LABEL = "skip-version";
 const BOT_AUTHORS = new Set(["dependabot[bot]"]);
-const RUNTIME_DEP_FIELDS = ["dependencies", "peerDependencies", "optionalDependencies", "bundledDependencies", "bundleDependencies"];
+const RUNTIME_DEP_FIELDS = [
+  "dependencies",
+  "peerDependencies",
+  "optionalDependencies",
+  "bundledDependencies",
+  "bundleDependencies",
+];
 const INTERNAL_SCOPE = "@assemblyvoting/";
 
 const baseRef = process.env.BASE_REF || "origin/main";
@@ -110,7 +116,9 @@ const checkBump = () => {
     return;
   }
 
-  const changed = git("diff", "--name-only", "--no-renames", `${mergeBase}...HEAD`).split("\n").filter(Boolean);
+  const changed = git("diff", "--name-only", "--no-renames", `${mergeBase}...HEAD`)
+    .split("\n")
+    .filter(Boolean);
   const codeFiles = changed.filter(shipsCode);
   const basePkg = pkgAt(mergeBase);
   const depFields = RUNTIME_DEP_FIELDS.filter(

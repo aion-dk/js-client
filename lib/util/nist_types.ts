@@ -1,35 +1,35 @@
 export interface CastVoteRecordReport {
-  CVR: CVR
+  CVR: CVR;
 }
 
 export interface CVR {
-  CurrentSnapshotId: TextElement
-  CVRSnapshot: CVRSnapshot | CVRSnapshot[]
-  ElectionId: TextElement
+  CurrentSnapshotId: TextElement;
+  CVRSnapshot: CVRSnapshot | CVRSnapshot[];
+  ElectionId: TextElement;
 }
 
 export interface CVRSnapshot {
-  Type: TextElement
-  _attributes: { ObjectId: string }
-  CVRContest: undefined | CVRContest | CVRContest[]
+  Type: TextElement;
+  _attributes: { ObjectId: string };
+  CVRContest: undefined | CVRContest | CVRContest[];
 }
 
 export interface CVRContest {
-  ContestId: TextElement
-  CVRContestSelection: undefined | CVRContestSelection | CVRContestSelection[]
+  ContestId: TextElement;
+  CVRContestSelection: undefined | CVRContestSelection | CVRContestSelection[];
 }
 
 interface CVRContestSelection {
-  ContestSelectionId: TextElement  // in documentation?
-  SelectionPosition: SelectionPosition | SelectionPosition[]
+  ContestSelectionId: TextElement; // in documentation?
+  SelectionPosition: SelectionPosition | SelectionPosition[];
 }
 
 interface SelectionPosition {
-  HasIndication: TextElement
-  IsAllocable: TextElement
-  NumberVotes: TextElement
+  HasIndication: TextElement;
+  IsAllocable: TextElement;
+  NumberVotes: TextElement;
 }
 
 interface TextElement {
-  text: string
+  text: string;
 }
