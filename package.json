@@ -32,7 +32,11 @@
     "prepare": "husky"
   },
   "lint-staged": {
-    "{lib,test}/**/*.{ts,js}": "eslint"
+    "{lib,test}/**/*.{ts,js}": [
+      "prettier --write",
+      "eslint"
+    ],
+    "scripts/**/*.mjs": "prettier --write"
   },
   "files": [
     "dist/lib/**/*"

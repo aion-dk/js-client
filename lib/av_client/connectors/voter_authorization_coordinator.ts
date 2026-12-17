@@ -1,6 +1,13 @@
-import axios, { AxiosInstance, AxiosResponse } from 'axios'
-import { EmailDoesNotMatchVoterRecordError, NetworkError, UnsupportedServerReplyError, VoterRecordNotFoundError, DBBError, BallotReferenceNotOnVoterRecord } from "../errors";
-import { BallotBoxReceipt, VoterAuthorizationIdentification, ProofOfElectionCodes } from '../types';
+import axios, { AxiosInstance, AxiosResponse } from "axios";
+import {
+  EmailDoesNotMatchVoterRecordError,
+  NetworkError,
+  UnsupportedServerReplyError,
+  VoterRecordNotFoundError,
+  DBBError,
+  BallotReferenceNotOnVoterRecord,
+} from "../errors";
+import { BallotBoxReceipt, VoterAuthorizationIdentification, ProofOfElectionCodes } from "../types";
 
 export default class VoterAuthorizationCoordinator {
   private backend: AxiosInstance;
@@ -19,7 +26,7 @@ export default class VoterAuthorizationCoordinator {
   createSession(
     opaqueVoterId: string,
     email: string,
-    ballotReference?: string
+    ballotReference?: string,
   ): Promise<AxiosResponse> {
     return this.backend
       .post("create_session", {
@@ -33,7 +40,7 @@ export default class VoterAuthorizationCoordinator {
 
         if (error.request && !response) {
           throw new NetworkError(
-            "Network error. Could not connect to Voter Authorization Coordinator."
+            "Network error. Could not connect to Voter Authorization Coordinator.",
           );
         }
 
@@ -52,9 +59,7 @@ export default class VoterAuthorizationCoordinator {
             case "DBB_ERROR":
               throw new DBBError(errorMessage);
             default:
-              throw new UnsupportedServerReplyError(
-                `Unsupported server error: ${errorMessage}`
-              );
+              throw new UnsupportedServerReplyError(`Unsupported server error: ${errorMessage}`);
           }
         }
 
@@ -66,7 +71,7 @@ export default class VoterAuthorizationCoordinator {
     receipt: BallotBoxReceipt,
     authorizationSessionId: string,
     dbasUrl?: string,
-    locale = "en"
+    locale = "en",
   ): Promise<AxiosResponse> {
     return this.backend.post(`${locale}/send_receipt`, {
       ballotCode: receipt.ballotCode,
@@ -81,7 +86,7 @@ export default class VoterAuthorizationCoordinator {
     sessionId: string,
     identityConfirmationToken: string,
     publicKey: string,
-    votingRoundReference: string
+    votingRoundReference: string,
   ): Promise<AxiosResponse> {
     return this.backend.post("request_authorization", {
       electionContextUuid: this.electionContextUuid,
@@ -96,7 +101,7 @@ export default class VoterAuthorizationCoordinator {
     publicKey: string,
     proof: ProofOfElectionCodes,
     votingRoundReference: string,
-    scope = "register"
+    scope = "register",
   ): Promise<AxiosResponse> {
     return this.backend.post("authorize_proof", {
       scope: scope,
@@ -122,7 +127,11 @@ export default class VoterAuthorizationCoordinator {
     });
   }
 
-  getVotingRoundItems(identification: string, signature: string, votingRoundReference: string): Promise<AxiosResponse> {
+  getVotingRoundItems(
+    identification: string,
+    signature: string,
+    votingRoundReference: string,
+  ): Promise<AxiosResponse> {
     return this.backend.get("voting_round_items", {
       params: {
         identification: identification,

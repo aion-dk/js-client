@@ -2,7 +2,13 @@ import { expect } from "chai";
 import SelectionPileValidator from "../../lib/validators/selectionPileValidator";
 import { validateContestSelection } from "../../lib/av_client/validate_selections";
 import { CorruptSelectionError } from "../../lib/av_client/errors";
-import { ContestConfig, ContestContent, MarkingType, OptionContent, OptionSelection } from "../../lib/av_client/types";
+import {
+  ContestConfig,
+  ContestContent,
+  MarkingType,
+  OptionContent,
+  OptionSelection,
+} from "../../lib/av_client/types";
 
 // Every ballot-validation bug so far was an edge case of one voting type.
 // A new bug adds a row to the matching table, not a new test file.
@@ -48,18 +54,28 @@ const contest = (markingType: Partial<MarkingType>, options: OptionContent[]): C
   },
 });
 
-const select = (...references: string[]): OptionSelection[] => references.map((reference) => ({ reference }));
+const select = (...references: string[]): OptionSelection[] =>
+  references.map((reference) => ({ reference }));
 const times = (reference: string, count: number): string[] => Array(count).fill(reference);
 const writeIn = (text?: string): OptionSelection[] => [{ reference: "write-in", text }];
 
 const tables: Table[] = [
   {
     votingType: "plain",
-    contest: contest({ minMarks: 1, maxMarks: 2, votesAllowedPerOption: 1 }, [option("a"), option("b"), option("c")]),
+    contest: contest({ minMarks: 1, maxMarks: 2, votesAllowedPerOption: 1 }, [
+      option("a"),
+      option("b"),
+      option("c"),
+    ]),
     rows: [
       { name: "empty input is a valid but incomplete pile", selections: [], incomplete: true },
       { name: "explicit blank", selections: [], explicitBlank: true },
-      { name: "explicit blank with a selection", selections: select("a"), explicitBlank: true, errors: ["blank"] },
+      {
+        name: "explicit blank with a selection",
+        selections: select("a"),
+        explicitBlank: true,
+        errors: ["blank"],
+      },
       { name: "min votes boundary", selections: select("a") },
       { name: "max votes boundary", selections: select("a", "b") },
       {
@@ -92,7 +108,10 @@ const tables: Table[] = [
         errors: ["invalid_reference"],
         corrupt: "Option config not found",
       },
-      { name: "text on an option without write-in is ignored", selections: [{ reference: "a", text: "<script>" }] },
+      {
+        name: "text on an option without write-in is ignored",
+        selections: [{ reference: "a", text: "<script>" }],
+      },
     ],
   },
   {
@@ -124,7 +143,11 @@ const tables: Table[] = [
   },
   {
     votingType: "min votes above one, with an exclusive option",
-    contest: contest({ minMarks: 2, maxMarks: 3 }, [option("a"), option("b"), option("none", { exclusive: true })]),
+    contest: contest({ minMarks: 2, maxMarks: 3 }, [
+      option("a"),
+      option("b"),
+      option("none", { exclusive: true }),
+    ]),
     rows: [
       {
         name: "below min votes",
@@ -154,7 +177,11 @@ const tables: Table[] = [
       option("other"),
     ]),
     rows: [
-      { name: "list alone is below list min children as a lazy error", selections: select("list"), lazyErrors: ["below_list_limit"] },
+      {
+        name: "list alone is below list min children as a lazy error",
+        selections: select("list"),
+        lazyErrors: ["below_list_limit"],
+      },
       { name: "list max children boundary", selections: select("child-1", "child-2") },
       { name: "list and its children", selections: select("list", "child-1", "child-2") },
       {
@@ -186,7 +213,10 @@ const tables: Table[] = [
   },
   {
     votingType: "multiple votes per option",
-    contest: contest({ minMarks: 1, maxMarks: 4, votesAllowedPerOption: 2 }, [option("a"), option("b")]),
+    contest: contest({ minMarks: 1, maxMarks: 4, votesAllowedPerOption: 2 }, [
+      option("a"),
+      option("b"),
+    ]),
     rows: [
       { name: "per-option limit boundary", selections: select("a", "a") },
       { name: "max votes boundary", selections: select(...times("a", 2), ...times("b", 2)) },
@@ -206,11 +236,17 @@ const tables: Table[] = [
   },
   {
     votingType: "quadratic",
-    contest: contest({ minMarks: 1, maxMarks: 9, quadraticVoting: true, quadraticVotingVoiceCredits: 9 }, [option("a"), option("b")]),
+    contest: contest(
+      { minMarks: 1, maxMarks: 9, quadraticVoting: true, quadraticVotingVoiceCredits: 9 },
+      [option("a"), option("b")],
+    ),
     rows: [
       { name: "one vote each", selections: select("a", "b") },
       { name: "credits boundary on one option (3² = 9)", selections: select(...times("a", 3)) },
-      { name: "credits spread over options (2² + 2² = 8)", selections: select(...times("a", 2), ...times("b", 2)) },
+      {
+        name: "credits spread over options (2² + 2² = 8)",
+        selections: select(...times("a", 2), ...times("b", 2)),
+      },
       {
         name: "above credits (3² + 1² = 10)",
         selections: select(...times("a", 3), "b"),
@@ -240,7 +276,13 @@ const tables: Table[] = [
   {
     votingType: "quadratic with a per-option limit",
     contest: contest(
-      { minMarks: 1, maxMarks: 9, quadraticVoting: true, quadraticVotingVoiceCredits: 9, votesAllowedPerOption: 2 },
+      {
+        minMarks: 1,
+        maxMarks: 9,
+        quadraticVoting: true,
+        quadraticVotingVoiceCredits: 9,
+        votesAllowedPerOption: 2,
+      },
       [option("a"), option("b")],
     ),
     rows: [
@@ -273,9 +315,24 @@ const tables: Table[] = [
         errors: ["write_in_required"],
         corrupt: "Expected write in text missing for option selection",
       },
-      { name: "whitespace only", selections: writeIn("   "), errors: ["write_in_empty"], corrupt: "Write-in cannot be empty" },
-      { name: "newline only", selections: writeIn("\n"), errors: ["write_in_empty"], corrupt: "Write-in cannot be empty" },
-      { name: "non-breaking space only", selections: writeIn(" "), errors: ["write_in_empty"], corrupt: "Write-in cannot be empty" },
+      {
+        name: "whitespace only",
+        selections: writeIn("   "),
+        errors: ["write_in_empty"],
+        corrupt: "Write-in cannot be empty",
+      },
+      {
+        name: "newline only",
+        selections: writeIn("\n"),
+        errors: ["write_in_empty"],
+        corrupt: "Write-in cannot be empty",
+      },
+      {
+        name: "non-breaking space only",
+        selections: writeIn(" "),
+        errors: ["write_in_empty"],
+        corrupt: "Write-in cannot be empty",
+      },
       { name: "leading and trailing whitespace", selections: writeIn("  Bob  ") },
       { name: "ASCII apostrophe", selections: writeIn("O'Brien") },
       { name: "left single quote (‘)", selections: writeIn("O‘Brien") },
@@ -292,7 +349,10 @@ const tables: Table[] = [
         errors: ["write_in_too_long"],
         corrupt: "Max size exceeded for write in text",
       },
-      { name: "max length boundary, 2-byte letters (14 × Å = 28 bytes)", selections: writeIn("Å".repeat(14)) },
+      {
+        name: "max length boundary, 2-byte letters (14 × Å = 28 bytes)",
+        selections: writeIn("Å".repeat(14)),
+      },
       {
         name: "above max length, 2-byte letters (15 × Å = 30 bytes)",
         selections: writeIn("Å".repeat(15)),
@@ -305,21 +365,41 @@ const tables: Table[] = [
         errors: ["write_in_not_supported"],
         corrupt: "Invalid characters on write-in",
       },
-      { name: "tab", selections: writeIn("a\tb"), errors: ["write_in_not_supported"], corrupt: "Invalid characters on write-in" },
-      { name: "emoji", selections: writeIn("hi 😀"), errors: ["write_in_not_supported"], corrupt: "Invalid characters on write-in" },
-      { name: "markup", selections: writeIn("<b>x</b>"), errors: ["write_in_not_supported"], corrupt: "Invalid characters on write-in" },
+      {
+        name: "tab",
+        selections: writeIn("a\tb"),
+        errors: ["write_in_not_supported"],
+        corrupt: "Invalid characters on write-in",
+      },
+      {
+        name: "emoji",
+        selections: writeIn("hi 😀"),
+        errors: ["write_in_not_supported"],
+        corrupt: "Invalid characters on write-in",
+      },
+      {
+        name: "markup",
+        selections: writeIn("<b>x</b>"),
+        errors: ["write_in_not_supported"],
+        corrupt: "Invalid characters on write-in",
+      },
       {
         name: "too long and unsupported characters",
         selections: writeIn("<".repeat(29)),
         errors: ["write_in_too_long", "write_in_not_supported"],
         corrupt: "Max size exceeded for write in text",
       },
-      { name: "write-in with a regular option", selections: [{ reference: "a" }, { reference: "write-in", text: "Bob" }] },
+      {
+        name: "write-in with a regular option",
+        selections: [{ reference: "a" }, { reference: "write-in", text: "Bob" }],
+      },
     ],
   },
   {
     votingType: "write-in without max size",
-    contest: contest({}, [option("write-in", { writeIn: { encoding: "utf8" } as OptionContent["writeIn"] })]),
+    contest: contest({}, [
+      option("write-in", { writeIn: { encoding: "utf8" } as OptionContent["writeIn"] }),
+    ]),
     rows: [
       {
         name: "any text is too long",
@@ -348,7 +428,11 @@ tables.forEach(({ votingType, contest, rows }) => {
 
     rows.forEach((row) => {
       const test = row.pending ? it.skip : it;
-      const pile = { multiplier: 1, optionSelections: row.selections, explicitBlank: row.explicitBlank };
+      const pile = {
+        multiplier: 1,
+        optionSelections: row.selections,
+        explicitBlank: row.explicitBlank,
+      };
       const errors = row.errors ?? [];
       const lazyErrors = row.lazyErrors ?? errors;
 
@@ -358,7 +442,8 @@ tables.forEach(({ votingType, contest, rows }) => {
         expect(validator.isComplete(pile)).to.equal(errors.length === 0 && !row.incomplete);
 
         const contestSelection = { reference: contest.reference, piles: [pile] };
-        const validate = () => validateContestSelection(contestConfig(contest), contestSelection, 1);
+        const validate = () =>
+          validateContestSelection(contestConfig(contest), contestSelection, 1);
         if (row.corrupt) {
           expect(validate).to.throw(CorruptSelectionError, row.corrupt);
         } else {

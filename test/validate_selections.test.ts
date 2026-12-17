@@ -99,11 +99,12 @@ describe("validateContestSelection", () => {
   context("when given a valid contest selection", () => {
     const contestSelection = {
       reference: "contest-1",
-      piles: [{
-        multiplier: 1,
-        optionSelections: [{ reference: "option-1" }],
-      }]
-
+      piles: [
+        {
+          multiplier: 1,
+          optionSelections: [{ reference: "option-1" }],
+        },
+      ],
     };
 
     it("does not throw error", () => {
@@ -116,70 +117,66 @@ describe("validateContestSelection", () => {
   context("when given a contest selection with wrong reference", () => {
     const contestSelection = {
       reference: "wrong-contest-reference",
-      piles: [{
-        multiplier: 1,
-        optionSelections: [{ reference: "option-1" }],
-      }]
+      piles: [
+        {
+          multiplier: 1,
+          optionSelections: [{ reference: "option-1" }],
+        },
+      ],
     };
 
     it("throws an error", () => {
       expect(() => {
         validateContestSelection(contestOne, contestSelection, 1);
-      }).to.throw(
-        CorruptSelectionError,
-        "Contest selection is not matching contest config"
-      );
+      }).to.throw(CorruptSelectionError, "Contest selection is not matching contest config");
     });
   });
 
-  context(
-    "when given a contest selection with no selections and blank disabled",
-    () => {
-      const contestSelection = {
-        reference: "contest-1",
-        piles: [{
+  context("when given a contest selection with no selections and blank disabled", () => {
+    const contestSelection = {
+      reference: "contest-1",
+      piles: [
+        {
           multiplier: 1,
           optionSelections: [],
-        }]
-      };
+        },
+      ],
+    };
 
-      it("throws an error", () => {
-        expect(() => {
-          validateContestSelection(contestOne, contestSelection, 1);
-        }).to.throw(
-          CorruptSelectionError,
-          "Blank submissions are not allowed in this contest"
-        );
-      });
-    }
-  );
+    it("throws an error", () => {
+      expect(() => {
+        validateContestSelection(contestOne, contestSelection, 1);
+      }).to.throw(CorruptSelectionError, "Blank submissions are not allowed in this contest");
+    });
+  });
 
-  context(
-    "when given a contest selection with no selections and blank enabled",
-    () => {
-      const contestSelection = {
-        reference: "contest-2",
-        piles: [{
+  context("when given a contest selection with no selections and blank enabled", () => {
+    const contestSelection = {
+      reference: "contest-2",
+      piles: [
+        {
           multiplier: 1,
           optionSelections: [],
-        }]
-      };
+        },
+      ],
+    };
 
-      it("does not throw an error", () => {
-        expect(() => {
-          validateContestSelection(contestTwo, contestSelection, 1);
-        }).to.not.throw();
-      });
-    }
-  );
+    it("does not throw an error", () => {
+      expect(() => {
+        validateContestSelection(contestTwo, contestSelection, 1);
+      }).to.not.throw();
+    });
+  });
 
   context("when given a contest selection with two selections", () => {
     const contestSelection = {
       reference: "contest-1",
-      piles: [{
-        multiplier: 1,
-        optionSelections: [{ reference: "option-1" }, { reference: "option-3" }],
-      }]
+      piles: [
+        {
+          multiplier: 1,
+          optionSelections: [{ reference: "option-1" }, { reference: "option-3" }],
+        },
+      ],
     };
 
     it("throws an error", () => {
@@ -187,7 +184,7 @@ describe("validateContestSelection", () => {
         validateContestSelection(contestOne, contestSelection, 1);
       }).to.throw(
         CorruptSelectionError,
-        "Contest selection does not contain a valid amount of option selections"
+        "Contest selection does not contain a valid amount of option selections",
       );
     });
   });
@@ -195,10 +192,12 @@ describe("validateContestSelection", () => {
   context("when given a contest selection with wrong options", () => {
     const contestSelection = {
       reference: "contest-1",
-      piles: [{
-        multiplier: 1,
-        optionSelections: [{ reference: "option-2" }],
-      }]
+      piles: [
+        {
+          multiplier: 1,
+          optionSelections: [{ reference: "option-2" }],
+        },
+      ],
     };
 
     it("throws an error", () => {
@@ -211,28 +210,44 @@ describe("validateContestSelection", () => {
   context("with weight split into piles", () => {
     const contestWithMaxPiles: ContestConfig = {
       ...contestTwo,
-      content: { ...contestTwo.content, markingType: { ...contestTwo.content.markingType, maxPiles: 2 } },
+      content: {
+        ...contestTwo.content,
+        markingType: { ...contestTwo.content.markingType, maxPiles: 2 },
+      },
     };
-    const piles = (count: number) => Array.from({ length: count }, () => ({
-      multiplier: 1,
-      optionSelections: [{ reference: "option-a" }],
-    }));
+    const piles = (count: number) =>
+      Array.from({ length: count }, () => ({
+        multiplier: 1,
+        optionSelections: [{ reference: "option-a" }],
+      }));
 
     it("accepts piles up to maxPiles", () => {
       expect(() => {
-        validateContestSelection(contestWithMaxPiles, { reference: "contest-2", piles: piles(2) }, 2);
+        validateContestSelection(
+          contestWithMaxPiles,
+          { reference: "contest-2", piles: piles(2) },
+          2,
+        );
       }).to.not.throw();
     });
 
     it("throws when there are more piles than maxPiles", () => {
       expect(() => {
-        validateContestSelection(contestWithMaxPiles, { reference: "contest-2", piles: piles(3) }, 3);
+        validateContestSelection(
+          contestWithMaxPiles,
+          { reference: "contest-2", piles: piles(3) },
+          3,
+        );
       }).to.throw(CorruptSelectionError, "Weight is distributed more than allowed.");
     });
 
     it("throws when the multipliers add up to more than the voter's weight", () => {
       expect(() => {
-        validateContestSelection(contestWithMaxPiles, { reference: "contest-2", piles: piles(2) }, 1);
+        validateContestSelection(
+          contestWithMaxPiles,
+          { reference: "contest-2", piles: piles(2) },
+          1,
+        );
       }).to.throw(CorruptSelectionError, "Selection sum is larger than voting weight.");
     });
   });
@@ -280,17 +295,21 @@ describe("validateBallotSelection", () => {
       contestSelections: [
         {
           reference: "contest-1",
-          piles: [{
-            multiplier: 1,
-            optionSelections: [{ reference: "option-1" }],
-          }]
+          piles: [
+            {
+              multiplier: 1,
+              optionSelections: [{ reference: "option-1" }],
+            },
+          ],
         },
         {
           reference: "contest-2",
-          piles: [{
-            multiplier: 1,
-            optionSelections: [{ reference: "option-a" }],
-          }]
+          piles: [
+            {
+              multiplier: 1,
+              optionSelections: [{ reference: "option-a" }],
+            },
+          ],
         },
       ],
     };
@@ -302,7 +321,7 @@ describe("validateBallotSelection", () => {
           contestConfigs,
           ballotSelection,
           votingRoundConfig,
-          1
+          1,
         );
       }).to.not.throw();
     });
@@ -314,17 +333,21 @@ describe("validateBallotSelection", () => {
       contestSelections: [
         {
           reference: "contest-1",
-          piles: [{
-            multiplier: 1,
-            optionSelections: [{ reference: "option-1" }],
-          }]
+          piles: [
+            {
+              multiplier: 1,
+              optionSelections: [{ reference: "option-1" }],
+            },
+          ],
         },
         {
           reference: "contest-2",
-          piles: [{
-            multiplier: 1,
-            optionSelections: [{ reference: "option-a" }],
-          }]
+          piles: [
+            {
+              multiplier: 1,
+              optionSelections: [{ reference: "option-a" }],
+            },
+          ],
         },
       ],
     };
@@ -336,12 +359,9 @@ describe("validateBallotSelection", () => {
           contestConfigs,
           ballotSelection,
           votingRoundConfig,
-          1
+          1,
         );
-      }).to.throw(
-        CorruptSelectionError,
-        "Ballot selection does not match ballot config"
-      );
+      }).to.throw(CorruptSelectionError, "Ballot selection does not match ballot config");
     });
   });
 
@@ -349,8 +369,14 @@ describe("validateBallotSelection", () => {
     const ballotSelection: BallotSelection = {
       reference: "ballot-1",
       contestSelections: [
-        { reference: "contest-1", piles: [{ multiplier: 1, optionSelections: [{ reference: "option-1" }] }] },
-        { reference: "contest-2", piles: [{ multiplier: 1, optionSelections: [{ reference: "option-a" }] }] },
+        {
+          reference: "contest-1",
+          piles: [{ multiplier: 1, optionSelections: [{ reference: "option-1" }] }],
+        },
+        {
+          reference: "contest-2",
+          piles: [{ multiplier: 1, optionSelections: [{ reference: "option-a" }] }],
+        },
       ],
     };
 
@@ -361,15 +387,59 @@ describe("validateBallotSelection", () => {
           { [contestOne.content.reference]: contestOne },
           ballotSelection,
           votingRoundConfig,
-          1
+          1,
         );
       }).to.throw(CorruptSelectionError, "Contest config not found");
     });
   });
 
-  context(
-    "when given ballot selection with missing contests according to voting round",
-    () => {
+  context("when given ballot selection with missing contests according to voting round", () => {
+    const votingRoundConfig: VotingRoundConfig = {
+      address: "",
+      author: "",
+      parentAddress: "",
+      previousAddress: "",
+      content: {
+        status: "open",
+        reference: "voting-round-1",
+        contestReferences: ["contest-1", "contest-2"],
+      },
+      registeredAt: "",
+      signature: "",
+      type: "VotingRoundConfigItem",
+    };
+
+    const ballotSelection: BallotSelection = {
+      reference: "ballot-1",
+      contestSelections: [
+        {
+          reference: "contest-1",
+          piles: [
+            {
+              multiplier: 1,
+              optionSelections: [{ reference: "option-1" }],
+            },
+          ],
+        },
+      ],
+    };
+
+    it("throws errors", () => {
+      expect(() => {
+        validateBallotSelection(
+          ballotConfig,
+          contestConfigs,
+          ballotSelection,
+          votingRoundConfig,
+          1,
+        );
+      }).to.throw(
+        CorruptSelectionError,
+        "Contest selections do not match the contests allowed by the ballot or voting round",
+      );
+    });
+
+    context("when given ballot selection with missing contests according to ballot config", () => {
       const votingRoundConfig: VotingRoundConfig = {
         address: "",
         author: "",
@@ -378,7 +448,7 @@ describe("validateBallotSelection", () => {
         content: {
           status: "open",
           reference: "voting-round-1",
-          contestReferences: ["contest-1", "contest-2"],
+          contestReferences: ["contest-1"],
         },
         registeredAt: "",
         signature: "",
@@ -390,168 +460,124 @@ describe("validateBallotSelection", () => {
         contestSelections: [
           {
             reference: "contest-1",
-            piles: [{
-              multiplier: 1,
-              optionSelections: [{ reference: "option-1" }],
-            }]
+            piles: [
+              {
+                multiplier: 1,
+                optionSelections: [{ reference: "option-1" }],
+              },
+            ],
           },
         ],
       };
 
-      it("throws errors", () => {
+      it("accepts the selection", () => {
         expect(() => {
           validateBallotSelection(
             ballotConfig,
             contestConfigs,
             ballotSelection,
             votingRoundConfig,
-            1
+            1,
           );
-        }).to.throw(
-          CorruptSelectionError,
-          "Contest selections do not match the contests allowed by the ballot or voting round"
-        );
+        }).to.not.throw();
       });
 
-      context(
-        "when given ballot selection with missing contests according to ballot config",
-        () => {
-          const votingRoundConfig: VotingRoundConfig = {
-            address: "",
-            author: "",
-            parentAddress: "",
-            previousAddress: "",
-            content: {
-              status: "open",
-              reference: "voting-round-1",
-              contestReferences: ["contest-1"],
-            },
-            registeredAt: "",
-            signature: "",
-            type: "VotingRoundConfigItem",
-          };
-
-          const ballotSelection: BallotSelection = {
-            reference: "ballot-1",
-            contestSelections: [
-              {
-                reference: "contest-1",
-                piles: [{
+      context("when given a ballot selection with duplicate contest votes", () => {
+        const ballotSelection: BallotSelection = {
+          reference: "ballot-1",
+          contestSelections: [
+            {
+              reference: "contest-1",
+              piles: [
+                {
                   multiplier: 1,
                   optionSelections: [{ reference: "option-1" }],
-                }]
-              },
-            ],
-          };
-
-          it("accepts the selection", () => {
-            expect(() => {
-              validateBallotSelection(
-                ballotConfig,
-                contestConfigs,
-                ballotSelection,
-                votingRoundConfig,
-                1
-              );
-            }).to.not.throw();
-          });
-
-          context(
-            "when given a ballot selection with duplicate contest votes",
-            () => {
-              const ballotSelection: BallotSelection = {
-                reference: "ballot-1",
-                contestSelections: [
-                  {
-                    reference: "contest-1",
-                    piles: [{
-                      multiplier: 1,
-                      optionSelections: [{ reference: "option-1" }],
-                    }]
-                  },
-                  {
-                    reference: "contest-1",
-                    piles: [{
-                      multiplier: 1,
-                      optionSelections: [{ reference: "option-1" }],
-                    }]
-                  },
-                ],
-              };
-
-              it("throws errors", () => {
-                expect(() => {
-                  validateBallotSelection(
-                    ballotConfig,
-                    contestConfigs,
-                    ballotSelection,
-                    votingRoundConfig,
-                    1
-                  );
-                }).to.throw(
-                  CorruptSelectionError,
-                  "Contest selections do not match the contests allowed by the ballot or voting round"
-                );
-              });
-            }
-          );
-
-          context(
-            "when given a contest outside the voting round but inside ballot",
-            () => {
-              const ballotSelection: BallotSelection = {
-                reference: "ballot-1",
-                contestSelections: [
-                  {
-                    reference: "contest-1",
-                    piles: [{
-                      multiplier: 1,
-                      optionSelections: [{ reference: "option-1" }],
-                    }]
-                  },
-                  {
-                    reference: "contest-2",
-                    piles: [{
-                      multiplier: 1,
-                      optionSelections: [{ reference: "option-1" }],
-                    }]
-                  },
-                ],
-              };
-
-              const votingRoundConfig: VotingRoundConfig = {
-                address: "",
-                author: "",
-                parentAddress: "",
-                previousAddress: "",
-                content: {
-                  status: "open",
-                  reference: "voting-round-1",
-                  contestReferences: ["contest-1"],
                 },
-                registeredAt: "",
-                signature: "",
-                type: "VotingRoundConfigItem",
-              };
+              ],
+            },
+            {
+              reference: "contest-1",
+              piles: [
+                {
+                  multiplier: 1,
+                  optionSelections: [{ reference: "option-1" }],
+                },
+              ],
+            },
+          ],
+        };
 
-              it("throws errors", () => {
-                expect(() => {
-                  validateBallotSelection(
-                    ballotConfig,
-                    contestConfigs,
-                    ballotSelection,
-                    votingRoundConfig,
-                    1
-                  );
-                }).to.throw(
-                  CorruptSelectionError,
-                  "Contest selections do not match the contests allowed by the ballot or voting round"
-                );
-              });
-            }
+        it("throws errors", () => {
+          expect(() => {
+            validateBallotSelection(
+              ballotConfig,
+              contestConfigs,
+              ballotSelection,
+              votingRoundConfig,
+              1,
+            );
+          }).to.throw(
+            CorruptSelectionError,
+            "Contest selections do not match the contests allowed by the ballot or voting round",
           );
-        }
-      );
-    }
-  );
+        });
+      });
+
+      context("when given a contest outside the voting round but inside ballot", () => {
+        const ballotSelection: BallotSelection = {
+          reference: "ballot-1",
+          contestSelections: [
+            {
+              reference: "contest-1",
+              piles: [
+                {
+                  multiplier: 1,
+                  optionSelections: [{ reference: "option-1" }],
+                },
+              ],
+            },
+            {
+              reference: "contest-2",
+              piles: [
+                {
+                  multiplier: 1,
+                  optionSelections: [{ reference: "option-1" }],
+                },
+              ],
+            },
+          ],
+        };
+
+        const votingRoundConfig: VotingRoundConfig = {
+          address: "",
+          author: "",
+          parentAddress: "",
+          previousAddress: "",
+          content: {
+            status: "open",
+            reference: "voting-round-1",
+            contestReferences: ["contest-1"],
+          },
+          registeredAt: "",
+          signature: "",
+          type: "VotingRoundConfigItem",
+        };
+
+        it("throws errors", () => {
+          expect(() => {
+            validateBallotSelection(
+              ballotConfig,
+              contestConfigs,
+              ballotSelection,
+              votingRoundConfig,
+              1,
+            );
+          }).to.throw(
+            CorruptSelectionError,
+            "Contest selections do not match the contests allowed by the ballot or voting round",
+          );
+        });
+      });
+    });
+  });
 });

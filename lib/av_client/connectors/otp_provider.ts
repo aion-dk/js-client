@@ -1,5 +1,10 @@
-import axios, { AxiosInstance } from 'axios'
-import { AccessCodeInvalid, AccessCodeExpired, NetworkError, UnsupportedServerReplyError } from "../errors";
+import axios, { AxiosInstance } from "axios";
+import {
+  AccessCodeInvalid,
+  AccessCodeExpired,
+  NetworkError,
+  UnsupportedServerReplyError,
+} from "../errors";
 
 export class OTPProvider {
   private backend: AxiosInstance;
@@ -10,10 +15,7 @@ export class OTPProvider {
     this.electionContextUuid = electionContextUuid;
   }
 
-  requestOTPAuthorization(
-    otpCode: string,
-    email: string,
-  ): Promise<string> {
+  requestOTPAuthorization(otpCode: string, email: string): Promise<string> {
     return this.backend
       .post("authorize", {
         electionContextUuid: this.electionContextUuid,
@@ -26,9 +28,7 @@ export class OTPProvider {
 
         // The request was made but no response was received
         if (error.request && !response) {
-          throw new NetworkError(
-            "Network error. Could not connect to OTP Provider.",
-          );
+          throw new NetworkError("Network error. Could not connect to OTP Provider.");
         }
 
         // If we get errors from the provider, we wrap in custom errors

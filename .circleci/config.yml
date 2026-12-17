@@ -22,6 +22,7 @@ jobs:
             - ./node_modules
           key: v1-dependencies-{{ checksum "yarn.lock" }}
       - run: yarn run lint
+      - run: yarn run format:check
       - run: yarn run coverage
       - run: yarn run build
       - run: yarn pack

@@ -1,14 +1,14 @@
 export class ByteArrayWriter {
-  private pointer: number = 0
-  private readonly byteArray: Uint8Array
+  private pointer: number = 0;
+  private readonly byteArray: Uint8Array;
 
   /**
    * Constructs a ByteArrayWriter as a wrapper around a byte array of a given length
    *
    * @param length the length of the internal byte array
    */
-  constructor( length: number ){
-    this.byteArray = new Uint8Array(length)
+  constructor(length: number) {
+    this.byteArray = new Uint8Array(length);
   }
 
   /**
@@ -17,12 +17,12 @@ export class ByteArrayWriter {
    * @throws Error('Out of bounds') in the bytes does not fit the internal array
    * @param bytes bytes to write
    */
-  write( bytes: Uint8Array ){
-    if( this.pointer + bytes.length > this.byteArray.length ){
-      throw new Error('Out of bounds')
+  write(bytes: Uint8Array) {
+    if (this.pointer + bytes.length > this.byteArray.length) {
+      throw new Error("Out of bounds");
     }
-    this.byteArray.set(bytes, this.pointer)
-    this.pointer += bytes.length
+    this.byteArray.set(bytes, this.pointer);
+    this.pointer += bytes.length;
   }
 
   /**
@@ -32,18 +32,19 @@ export class ByteArrayWriter {
    * @param length the length of the byte array
    * @param integer the integer to convert and write
    */
-  writeInteger( length: number, integer: number, ){
-    if( !Number.isInteger(integer) || integer < 0 ) throw new Error('Only non-negative integers supported')
-    const slice = new Uint8Array(length)
-    let remainder = integer
-    let index = length - 1
-    while( remainder > 0 && index >= 0 ){
-      slice[index] = remainder % 256
-      remainder = Math.floor(remainder / 256)
-      index--
+  writeInteger(length: number, integer: number) {
+    if (!Number.isInteger(integer) || integer < 0)
+      throw new Error("Only non-negative integers supported");
+    const slice = new Uint8Array(length);
+    let remainder = integer;
+    let index = length - 1;
+    while (remainder > 0 && index >= 0) {
+      slice[index] = remainder % 256;
+      remainder = Math.floor(remainder / 256);
+      index--;
     }
-    if( remainder !== 0 ) throw new Error('The provided integer requires more bytes')
-    this.write(slice)
+    if (remainder !== 0) throw new Error("The provided integer requires more bytes");
+    this.write(slice);
   }
 
   /**
@@ -53,11 +54,11 @@ export class ByteArrayWriter {
    * @param length the length of the byte array
    * @param text the utf8 text to convert and write
    */
-  writeString( length: number, text: string ){
-    const slice = new Uint8Array(length)
-    const textBytes = new TextEncoder().encode(text)
-    slice.set(textBytes, 0)
-    this.write(slice)
+  writeString(length: number, text: string) {
+    const slice = new Uint8Array(length);
+    const textBytes = new TextEncoder().encode(text);
+    slice.set(textBytes, 0);
+    this.write(slice);
   }
 
   /**
@@ -66,6 +67,6 @@ export class ByteArrayWriter {
    * @returns the internal byte array
    */
   getByteArray(): Uint8Array {
-    return this.byteArray
+    return this.byteArray;
   }
 }

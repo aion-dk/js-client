@@ -1,8 +1,7 @@
-type KeyValuePair = [ string, unknown ];
+type KeyValuePair = [string, unknown];
 type Primitive = Array<unknown> | string | number | symbol | boolean | null;
 
 export class Uniformer {
-
   public formString(obj: unknown): string {
     const sortedEntries = this.walk(obj);
     return JSON.stringify(sortedEntries);
@@ -10,34 +9,31 @@ export class Uniformer {
 
   private toSortedKeyValuePairs(obj: unknown) {
     const toKeyValueTuple = ([k, v]): KeyValuePair => [k, this.walk(v)];
-    const sortByKey = (a: KeyValuePair, b: KeyValuePair) => compareUtf8Strings(a[0], b[0])
+    const sortByKey = (a: KeyValuePair, b: KeyValuePair) => compareUtf8Strings(a[0], b[0]);
 
     const properties = Object.entries(obj as Record<string, unknown>);
 
-    return properties
-      .map(toKeyValueTuple)
-      .sort(sortByKey);
+    return properties.map(toKeyValueTuple).sort(sortByKey);
   }
 
   private getSymbolName(symbol: string) {
-    return symbol.slice("Symbol(".length, -1);    // Extracts 'foo' from 'Symbol(foo)'
+    return symbol.slice("Symbol(".length, -1); // Extracts 'foo' from 'Symbol(foo)'
   }
 
   private walk(obj: unknown): KeyValuePair[] | Primitive {
-    switch(typeof obj) {
+    switch (typeof obj) {
       case "string":
       case "number":
-      case "boolean": return obj;
-      case "symbol": return this.getSymbolName(obj.toString());
+      case "boolean":
+        return obj;
+      case "symbol":
+        return this.getSymbolName(obj.toString());
       case "object":
-        if(obj === null)
-          return null;
+        if (obj === null) return null;
 
-        if(Array.isArray(obj))
-          return obj.map(e => this.walk(e));
+        if (Array.isArray(obj)) return obj.map((e) => this.walk(e));
 
-        if(obj instanceof Date)
-          return obj.toISOString();
+        if (obj instanceof Date) return obj.toISOString();
 
         return this.toSortedKeyValuePairs(obj);
       default:
@@ -52,17 +48,14 @@ export class Uniformer {
  * @param b string 2
  * @returns -1, 0 or 1 depending on order
  */
-function compareUtf8Strings(a: string, b: string){
-  return compare(
-    utf8StringToHex(a),
-    utf8StringToHex(b)
-  )
+function compareUtf8Strings(a: string, b: string) {
+  return compare(utf8StringToHex(a), utf8StringToHex(b));
 }
 
-function compare(a, b){
-  if( a > b ) return 1
-  if( a < b ) return -1
-  return 0
+function compare(a, b) {
+  if (a > b) return 1;
+  if (a < b) return -1;
+  return 0;
 }
 
 /**
@@ -70,7 +63,7 @@ function compare(a, b){
  * @param string string to encode from utf8 bytes to hex
  * @returns hex representation of string
  */
-function utf8StringToHex(string: string){
-  const array = new TextEncoder().encode(string)
-  return array.reduce((out, i) =>  out + ('0' + i.toString(16)).slice(-2), "")
+function utf8StringToHex(string: string) {
+  const array = new TextEncoder().encode(string);
+  return array.reduce((out, i) => out + ("0" + i.toString(16)).slice(-2), "");
 }
