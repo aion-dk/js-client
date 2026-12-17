@@ -33,12 +33,29 @@ jobs:
     executor:
       name: node26
     steps:
+      - checkout
       - attach_workspace:
           at: /tmp/workspace
       - run:
           name: Move files
           command: |
             mv /tmp/workspace/assemblyvoting-js-client-*.tgz ./
+      - run:
+          name: Check tag and branch
+          command: |
+            package_version=$(node -p "require('./package.json').version")
+            if [ "${CIRCLE_TAG}" != "v${package_version}" ]; then
+              echo "Tag ${CIRCLE_TAG} does not match package.json version ${package_version}"
+              exit 1
+            fi
+            if ! echo "${package_version}" | grep -q -- "-"; then
+              git fetch origin main
+              if ! git merge-base --is-ancestor "${CIRCLE_SHA1}" origin/main; then
+                echo "Release versions (X.Y.Z) can only be published from main."
+                echo "Use a pre-release version (X.Y.Z-<name>.N) to publish from a branch."
+                exit 1
+              fi
+            fi
       - run:
           # Trusted publishing (OIDC): npm exchanges this short-lived CircleCI
           # token for publish rights; no NPM_TOKEN involved. The job must keep
@@ -49,13 +66,20 @@ jobs:
             echo "npm $(npm --version)"
             export NPM_ID_TOKEN=$(circleci run oidc get --claims '{"aud": "npm:registry.npmjs.org"}')
             package_file=$(ls assemblyvoting-js-client-*.tgz)
-            if echo "${package_file}" | grep -E "alpha|beta" > /dev/null; then
-              prerelease=$(echo "${package_file}" | grep -E -o "alpha|beta")
-              echo "Publishing prerelease with tag ${prerelease} to NPM"
-              npm publish ${package_file} --tag ${prerelease}
+            package_version=$(node -p "require('./package.json').version")
+            # Dist-tag = first pre-release identifier: 6.2.0-beta.1 -> beta,
+            # 5.9.0-sprintname.0 -> sprintname, 5.3.13-hotfix.1 -> hotfix.
+            prerelease=$(echo "${package_version}" | sed -nE 's/^[0-9]+\.[0-9]+\.[0-9]+-([0-9A-Za-z-]+).*$/\1/p')
+            if [ "${prerelease}" = "latest" ]; then
+              echo "Pre-releases can't use the \"latest\" dist-tag, which is reserved for releases from main."
+              exit 1
+            fi
+            if [ -n "${prerelease}" ]; then
+              echo "Publishing prerelease ${package_version} with tag ${prerelease} to NPM"
+              npm publish "${package_file}" --tag "${prerelease}"
             else
-              echo "Publishing release with to NPM"
-              npm publish ${package_file}
+              echo "Publishing release ${package_version} to NPM"
+              npm publish "${package_file}"
             fi
 workflows:
   build_and_deploy:

@@ -1,19 +1,24 @@
 import { ContestContent, OptionSelection, OptionContent } from "../av_client/types";
 
-function choicesExceedCredits(optionSelections: Array<OptionSelection>, credits: number = 0): boolean {
+function votesPerOption(optionSelections: Array<OptionSelection>): number[] {
   const counts = new Map<string, number>();
-  let usedCredits: number = 0;
 
   for (const selection of optionSelections) {
     counts.set(selection.reference, (counts.get(selection.reference) ?? 0) + 1);
   }
 
-  for (const count of counts.values()) {
-    usedCredits += count * count;
-  }
+  return [...counts.values()];
+}
 
+function choicesExceedCredits(optionSelections: Array<OptionSelection>, credits: number = 0): boolean {
+  const usedCredits = votesPerOption(optionSelections).reduce((sum, count) => sum + count * count, 0);
   return usedCredits > credits;
 };
+
+function exceedsVotesPerOption(optionSelections: Array<OptionSelection>, votesAllowedPerOption?: number): boolean {
+  if (!votesAllowedPerOption) return false;
+  return votesPerOption(optionSelections).some((count) => count > votesAllowedPerOption);
+}
 
 function tooManySelections(optionSelections: Array<OptionSelection>, contest: ContestContent): boolean {
   return optionSelections.length > contest.markingType.maxMarks;
@@ -40,7 +45,7 @@ function writeInContentNotSupported(optionSelection: OptionSelection): boolean {
      * \p{Z} - Whitespace separators
      * ,.?!  - Any extra symbols we want to accept
      */
-    const regexp = /[^\p{L}\p{N}\p{Z},.'‘()?!@€£¥\n]/gu;
+    const regexp = /[^\p{L}\p{N}\p{Z},.'‘’()?!@€£¥\n-]/gu;
     return regexp.test(optionSelection.text as string);
 }
 
@@ -50,6 +55,7 @@ function writeInEmpty(optionSelection: OptionSelection): boolean {
 
 export {
   choicesExceedCredits,
+  exceedsVotesPerOption,
   tooManySelections,
   withinBounds,
   writeInNotPresent,

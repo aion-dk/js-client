@@ -1,0 +1,30 @@
+# Version rules for pull requests into main (see scripts/check-version.mjs).
+# Runs only on PRs targeting main, so branches stay free to publish pre-release
+# versions (X.Y.Z-beta.0, X.Y.Z-sprintname.0, X.Y.Z-hotfix.1, ...).
+# A GitHub Action, not CircleCI: CircleCI doesn't know a PR's target branch,
+# author or labels, and doesn't re-run when they change.
+name: version-check
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  version-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Check package.json version
+        run: node scripts/check-version.mjs
+        env:
+          BASE_REF: origin/main
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}

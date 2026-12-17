@@ -24,7 +24,6 @@ LICENSE*
 
 # Tests and tooling
 test/
-.eslintrc.json
 eslint.config.mjs
 .nycrc
 typedoc.json

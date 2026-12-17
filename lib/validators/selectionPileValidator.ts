@@ -6,6 +6,7 @@ import {
   writeInContentNotSupported,
   writeInEmpty,
   choicesExceedCredits,
+  exceedsVotesPerOption,
 } from "../av_client/validation_helpers";
 
 type SelectionPileValidatorOptions = {
@@ -28,6 +29,7 @@ class SelectionPileValidator {
 
     if (this.referenceMissing(selectionPile.optionSelections)) errors.push({ message: 'invalid_reference'});
     if (tooManySelections(selectionPile.optionSelections, this.contest)) errors.push({ message: "too_many"});
+    if (exceedsVotesPerOption(selectionPile.optionSelections, this.contest.markingType.votesAllowedPerOption)) errors.push({ message: "too_many_duplicates" });
     if (this.contest.markingType.quadraticVoting && choicesExceedCredits(selectionPile.optionSelections, this.contest.markingType.quadraticVotingVoiceCredits)) errors.push({ message: "too_many_credits"});
     if (this.selfVote(selectionPile.optionSelections)) errors.push({ message: "self_vote" });
     if (this.blankNotAlone(selectionPile.optionSelections, selectionPile.explicitBlank)) errors.push({message: 'blank'});
@@ -37,7 +39,10 @@ class SelectionPileValidator {
         const writeInOptionsInSelection = writeIns.filter(option => option.reference === selection.reference);
         if (writeInOptionsInSelection.length) {
           writeInOptionsInSelection.forEach(selectedOption => {
-            if (writeInNotPresent(selection)) errors.push({ message: "write_in_required" });
+            if (writeInNotPresent(selection)) {
+              errors.push({ message: "write_in_required" });
+              return;
+            }
             if (writeInTooLong(selection, selectedOption)) errors.push({ message: "write_in_too_long" });
             if (writeInContentNotSupported(selection)) errors.push({ message: "write_in_not_supported" });
             if (writeInEmpty(selection)) errors.push({ message: "write_in_empty" });
@@ -132,9 +137,7 @@ class SelectionPileValidator {
     return errors
   }
 
-  private selectedChildren(choices: OptionSelection[], options?: OptionContent[], count = 0): number {
-    if (!options) return count
-
+  private selectedChildren(choices: OptionSelection[], options: OptionContent[], count = 0): number {
     options.forEach(op => {
       const childrenSelected = op?.children?.filter(child => this.selectedReferences(choices).includes(child.reference))
 
