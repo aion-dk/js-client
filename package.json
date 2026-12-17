@@ -39,7 +39,7 @@
   ],
   "dependencies": {
     "@assemblyvoting/av-crypto": "^2.0.0",
-    "@assemblyvoting/types": "^1.3.3",
+    "@assemblyvoting/types": "^1.3.4",
     "@noble/curves": "^2.4.0",
     "axios": "^1.21.1",
     "base-x": "^5.0.0",
