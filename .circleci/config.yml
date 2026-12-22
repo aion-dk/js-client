@@ -4,7 +4,7 @@ orbs:
 executors:
   node26:
     docker:
-      - image: cimg/node:26.13
+      - image: cimg/node:26.15
 jobs:
   lint_test_build:
     executor:
@@ -61,7 +61,7 @@ jobs:
           # Trusted publishing (OIDC): npm exchanges this short-lived CircleCI
           # token for publish rights; no NPM_TOKEN involved. The job must keep
           # the npm-publishing context — the npm trusted-publisher config is
-          # pinned to its context ID. Needs npm >= 11.5.1 (Node 26.13 ships 11.20).
+          # pinned to its context ID. Needs npm >= 11.5.1 (Node 26.15 ships 11.21).
           name: Publish to NPM (trusted publishing)
           command: |
             echo "npm $(npm --version)"
